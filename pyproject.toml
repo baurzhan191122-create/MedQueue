@@ -1,0 +1,21 @@
+[project]
+name = "medqueue-kz"
+version = "1.2.0"
+description = "MedQueue KZ — дәрігерге онлайн жазылу және электрондық кезек (IT-жобаларды басқару курстық жобасы)"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+extend-exclude = ["docs/notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["medqueue"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -m \"not e2e\""
+markers = ["e2e: Playwright браузерлік тестілері (жүйеде Chromium қажет)"]
