@@ -1,0 +1,172 @@
+merged_date,pr,type,title
+2026-11-18,16784,feature,Add configurable form parsing limits (#16784)
+2026-11-18,16781,feature,Add configurable request body size limits (#16781)
+2026-11-17,16779,refactor,"Refactor query, header, and form parameter extraction (#16779)"
+2026-11-15,14490,bugfix,Fix OpenAPI for response model with nested computed field (#14490)
+2026-11-14,16746,feature,Add dependency concurrency limits with `Depends(max_concurrency=...)` (#16746)
+2026-11-13,16739,bugfix,Fix async yield dependency cleanup on cancellation (#16739)
+2026-11-11,16734,bugfix,Fix synchronous dependency cleanup on cancellation (#16734)
+2026-11-10,16730,bugfix,Require AnyIO 4.1.0 or newer at runtime (#16730)
+2026-11-09,16722,bugfix,Preserve snippet variants when cleaning up docs sources (#16722)
+2026-11-07,16700,bugfix,Fix AI coding agent notice links in previews (#16700)
+2026-10-23,16605,bugfix,Restore default handling for omitted boolean form fields (#16605)
+2026-10-22,16598,bugfix,Fix OpenAPI schemas for standalone nullable form unions (#16598)
+2026-10-22,16596,feature,Add support for combining unions of form models (#16596)
+2026-10-22,16594,bugfix,Apply each parameter model's `extra` configuration to sibling fields (#16594)
+2026-10-21,16586,feature,Add support for optional unions of form models (#16586)
+2026-10-21,16584,feature,"Add support for optional query, header, and cookie parameter models (#16584)"
+2026-10-21,16582,feature,Add support for optional form models (#16582)
+2026-10-21,16579,bugfix,Preserve form media types in OpenAPI (#16579)
+2026-10-21,16577,feature,Add support for combining form models (#16577)
+2026-10-21,16573,feature,"Add support for combining query, header, and cookie parameter models (#16573)"
+2026-10-21,16566,bugfix,Preserve uploaded file positions when converting to `bytes` (#16566)
+2026-10-21,16564,bugfix,Fix validation error locations for form and file `AliasChoices` (#16564)
+2026-10-21,16562,bugfix,"Respect model alias settings for query, header, and cookie parameters (#16562)"
+2026-10-21,16560,bugfix,Fix `AliasChoices` for path parameters (#16560)
+2026-10-21,16559,bugfix,Fix `AliasChoices` for named JSON body parameters (#16559)
+2026-10-20,16557,bugfix,Fix `AliasChoices` extraction for form models (#16557)
+2026-10-20,16555,bugfix,"Fix `AliasChoices` for query parameters, headers, and cookies (#16555)"
+2026-10-20,16553,bugfix,Preserve Pydantic field metadata in inferred request parameters (#16553)
+2026-10-20,16549,bugfix,Preserve Pydantic field metadata when request options are omitted (#16549)
+2026-10-20,16547,bugfix,Preserve Pydantic `Field()` attributes in request parameters (#16547)
+2026-10-20,16542,feature,Add Pydantic validation options to request parameters (#16542)
+2026-10-20,16540,bugfix,Apply browser form handling to unions of Pydantic models (#16540)
+2026-10-20,16538,bugfix,Fix header model validation errors to report HTTP header names (#16538)
+2026-10-20,16536,bugfix,Distinguish JSON null from omitted body values (#16536)
+2026-10-20,16534,bugfix,Treat unselected browser file inputs as missing (#16534)
+2026-10-19,16529,bugfix,Treat empty scalar values as missing in form models (#16529)
+2026-10-19,16527,bugfix,Fix default handling for request parameters and models (#16527)
+2026-10-19,16523,bugfix,Treat omitted boolean form fields as False (#16523)
+2026-10-18,10147,feature,Add WebSocket support to security dependencies (#10147)
+2026-10-18,9383,bugfix,Fix handling of empty value for `byte` file list parameter (#9383)
+2026-10-16,16509,bugfix,Fix non-finite float serialization in JSONL and SSE streams (#16509)
+2026-10-15,16503,bugfix,Fix blocking frontend fallback file checks (#16503)
+2026-10-14,16484,bugfix,Fix included route metadata in `iter_route_contexts()` (#16484)
+2026-10-07,16470,bugfix,Isolate FastAPI telemetry for excluded requests (#16470)
+2026-10-07,16468,bugfix,Cache OpenTelemetry tracers to preserve warning deduplication (#16468)
+2026-09-30,16418,bugfix,Allow startup when automatic OpenTelemetry configuration fails (#16418)
+2026-09-29,16414,bugfix,Fix repeated endpoint wrapping in included routers (#16414)
+2026-09-29,16403,feature,Add native OpenTelemetry support (#16403)
+2026-08-14,16193,refactor,Remove conf section and add event banner (#16193)
+2026-08-09,16174,bugfix,Fix Sponsors Git authentication (#16174)
+2026-08-03,16132,bugfix,Use buttons for Termynal controls (#16132)
+2026-07-29,16105,bugfix,Fix support for background tasks and headers from dependencies in `app.frontend()` (#16105)
+2026-07-29,16102,feature,"Add `app.frontend(check_dir=""auto"")`, to make local development more convenient with `fastapi dev` (#16102)"
+2026-07-28,15937,bugfix,Fix `status_code` being ignored for SSE and JSONL streaming endpoints (#15937)
+2026-07-28,15515,bugfix,Fix line splitting in `format_sse_event` to comply with SSE spec (#15515)
+2026-07-28,15093,bugfix,Fix `response_model_*` params ignored for non-generator endpoints with `Iterable[..]` return type (#15093)
+2026-07-28,14874,bugfix,Fix handling sequences with nested Annotated types (#14874)
+2026-07-28,16092,bugfix,Accept any base test failure as regression (#16092)
+2026-07-28,16091,bugfix,Preserve pytest exit code in regression check (#16091)
+2026-07-28,16043,bugfix,Fix `exclude_defaults` not propagated to dict keys and values in `jsonable_encoder` (#16043)
+2026-07-28,15077,bugfix,Fix stream item type lost when using `include_router()` (#15077)
+2026-07-27,16076,performance,Avoid flattening dependencies for OpenAPI (#16076)
+2026-07-27,16073,performance,"Avoid flattening dependencies for request parameters, mainly for OpenAPI (#16073)"
+2026-07-27,16071,performance,Avoid flattening dependencies for body fields (#16071)
+2026-07-27,16069,performance,Skip unused dependency repeat bookkeeping (#16069)
+2026-07-27,16067,performance,Avoid repeated dependency flattening in OpenAPI (#16067)
+2026-07-27,16065,performance,Stop retaining flat dependency trees (#16065)
+2026-07-27,16062,refactor,Update the lru_cache limit for dependencies to account for large apps (#16062)
+2026-07-24,16049,performance,Reduce memory usage in dependencies (#16049)
+2026-07-16,16013,bugfix,"Refactor router route building to make it thread-safe, mainly relevant for tests running in parallel threads (uncommon) (#16013)"
+2026-07-16,16011,bugfix,Fix frontend fallback support for doted paths like `/users/john.doe` (#16011)
+2026-07-01,15908,feature,"Support dependencies in `app.frontend()`, e.g. for automatic cookie authentication for the frontend (#15908)"
+2026-06-29,15863,refactor,Make `app.frontend()` return 404 for methods other than `GET` or `HEAD` with no static file matches (#15863)
+2026-06-27,15852,refactor,Refactor how sponsors data is handled for banners (#15852)
+2026-06-25,15841,refactor,"Refactor Library Skills, make info easier to find for agents (#15841)"
+2026-06-20,15804,bugfix,"Fix failing test, update format for raised errors (#15804)"
+2026-06-20,15800,feature,"Add support for `app.frontend(""/"", directory=""dist"")` and `router.frontend(""/"", directory=""dist"")` (#15800)"
+2026-06-18,15785,feature,Add `iter_route_contexts()` for advanced use cases that used to use `router.routes` (e.g. Jupyverse) (#15785)
+2026-06-15,15763,bugfix,"Fix bug, allow empty path in path operation in prefixless router (#15763)"
+2026-06-14,15745,refactor,Refactor internals to preserve `APIRouter` and `APIRoute` instances (#15745)
+2026-05-23,15589,refactor,Do not accept underscore headers when using `convert_underscores=True` (the default) (#15589)
+2026-05-23,15588,refactor,Validate Server Sent Event fields to avoid applications from sending broken data (#15588)
+2026-05-23,13583,performance,Speed up test suite via caching and fixture scopes to make it ~24% faster (#13583)
+2026-04-01,15280,feature,Add support for `@app.vibe()` (#15280)
+2026-03-01,15038,bugfix,"Fix, avoid yield from a TaskGroup, only as an async context manager, closed in the request async exit stack (#15038)"
+2026-03-01,15030,feature,Add support for Server Sent Events (#15030)
+2026-02-27,15022,feature,Add support for streaming JSON Lines and binary data with `yield` (#15022)
+2026-02-24,14986,refactor,Refactor logic to handle OpenAPI and Swagger UI escaping data (#14986)
+2026-02-22,14962,feature,"Serialize JSON response with Pydantic (in Rust), when there's a Pydantic return type or response model (#14962)"
+2026-02-21,14953,bugfix,"Fix JSON Schema for files, use `contentMediaType` instead of `format: binary` (#14953)"
+2026-02-11,14894,refactor,"Update build setup for `fastapi-slim`, deprecate it, and make it only depend on `fastapi` (#14894)"
+2026-02-10,14884,refactor,"Simplify reading files in memory, do it sequentially instead of (fake) parallel (#14884)"
+2026-02-10,14258,feature,Show a clear error on attempt to include router into itself (#14258)
+2026-02-10,12997,feature,Replace `dict` by `Mapping` on `HTTPException.headers` (#12997)
+2026-02-09,14873,bugfix,Fix `on_startup` and `on_shutdown` parameters of `APIRouter` (#14873)
+2026-02-07,14862,refactor,Refactor and simplify Pydantic v2 (and v1) compatibility internal utils (#14862)
+2026-02-07,14860,refactor,"Refactor internals, simplify Pydantic v2/v1 utils, `create_model_field`, better types for `lenient_issubclass` (#14860)"
+2026-02-06,14857,refactor,"Simplify internals, remove Pydantic v1 only logic, no longer needed (#14857)"
+2026-02-06,14856,refactor,"Refactor internals, cleanup unneeded Pydantic v1 specific logic (#14856)"
+2026-02-06,14851,refactor,"Re-implement `on_event` in FastAPI for compatibility with the next Starlette, while keeping backwards compatibility (#14851)"
+2026-02-05,14616,bugfix,Fix using `Json[list[str]]` type (issue #10997) (#14616)
+2026-02-05,13920,feature,Add support for PEP695 `TypeAliasType` (#13920)
+2026-02-05,14794,feature,Allow `Response` type hint as dependency annotation (#14794)
+2026-02-04,14818,bugfix,Fix translation script commit in place (#14818)
+2026-02-04,14791,bugfix,Update `ValidationError` schema to include `input` and `ctx` (#14791)
+2026-02-04,14789,bugfix,Fix TYPE_CHECKING annotations for Python 3.14 (PEP 649) (#14789)
+2026-02-04,14786,bugfix,Strip whitespaces from `Authorization` header credentials (#14786)
+2026-02-04,14777,feature,Add `viewport` meta tag to improve Swagger UI on mobile devices (#14777)
+2026-02-04,14463,bugfix,Fix OpenAPI duplication of `anyOf` refs for app-level responses with specified `content` and `model` as `Union` (#14463)
+2026-01-16,14722,bugfix,Fix copy button in custom.js (#14722)
+2026-01-10,14685,bugfix,Fix translation script path (#14685)
+2025-12-17,14564,refactor,Upgrade internal syntax to Python 3.9+ 🎉 (#14564)
+2025-12-12,14371,bugfix,Fix parameter aliases (#14371)
+2025-12-12,14512,bugfix,Fix support for tagged union with discriminator inside of `Annotated` with `Body()` (#14512)
+2025-12-10,14485,bugfix,"Fix support for `if TYPE_CHECKING`,  non-evaluated stringified annotations (#14485)"
+2025-12-10,14482,bugfix,Fix handling arbitrary types when using `arbitrary_types_allowed=True` (#14482)
+2025-12-05,14458,bugfix,Fix using class (not instance) dependency that has `__call__` method (#14458)
+2025-12-05,14453,bugfix,Fix `separate_input_output_schemas=False` with `computed_field` (#14453)
+2025-12-04,14459,bugfix,"Fix OAuth2 scopes in OpenAPI in extra corner cases, parent dependency with scopes, sub-dependency security scheme without scopes (#14459)"
+2025-12-04,14455,bugfix,"Fix OpenAPI security scheme OAuth2 scopes declaration, deduplicate security schemes with different scopes (#14455)"
+2025-12-04,11355,bugfix,Fix evaluating stringified annotations in Python 3.10 (#11355)
+2025-12-04,14448,bugfix,"Fix support for functools wraps and partial combined, for async and regular functions and classes in path operations and dependencies (#14448)"
+2025-12-02,9753,feature,Allow using dependables with `functools.partial()` (#9753)
+2025-12-02,5077,feature,Add support for wrapped functions (e.g. `@functools.wraps()`) used with forward references (#5077)
+2025-12-02,14430,bugfix,Fix optional sequence handling with new union syntax from Python 3.10 (#14430)
+2025-12-02,14434,refactor,"Refactor internals, update `is_coroutine` check to reuse internal supported variants (unwrap, check class) (#14434)"
+2025-12-02,9555,feature,Handle wrapped dependencies (#9555)
+2025-12-02,13207,bugfix,Fix OpenAPI schema support for computed fields when using `separate_input_output_schemas=False` (#13207)
+2025-12-02,14360,bugfix,Fix Query\Header\Cookie parameter model alias (#14360)
+2025-12-02,14297,bugfix,Fix optional sequence handling in `serialize sequence value` with Pydantic V2 (#14297)
+2025-12-02,14416,bugfix,Fix unformatted `{type_}` in FastAPIError (#14416)
+2025-12-02,14356,bugfix,Fix parsing extra non-body parameter list (#14356)
+2025-12-02,14303,bugfix,Fix parsing extra `Form` parameter list (#14303)
+2025-12-02,13537,bugfix,"Fix support for form values with empty strings interpreted as missing (`None` if that's the default), for compatibility with HTML forms (#13537)"
+2025-12-02,14361,bugfix,"Avoid accessing non-existing ""$ref"" key for Pydantic v2 compat remapping (#14361)"
+2025-12-02,14295,bugfix,Fix Windows UnicodeEncodeError in CLI test (#14295)
+2025-12-02,12935,bugfix,Fix `TypeError` when encoding a decimal with a `NaN` or `Infinity` value (#12935)
+2025-11-30,14419,bugfix,Cache dependencies that don't use scopes and don't have sub-dependencies with scopes (#14419)
+2025-11-30,5624,bugfix,Fix hierarchical security scope propagation (#5624)
+2025-11-24,13786,bugfix,Use `401` status code in security classes when credentials are missing (#13786)
+2025-11-19,14372,refactor,"Make the result of `Depends()` and `Security()` hashable, as a workaround for other tools interacting with these internal parts (#14372)"
+2025-11-13,14349,bugfix,"Fix handling of JSON Schema attributes named ""$ref"" (#14349)"
+2025-11-08,14301,bugfix,"Fix `Depends(func, scope='function')` for top level (parameterless) dependencies (#14301)"
+2025-11-03,14262,feature,"Add support for dependencies with scopes, support `scope=""request""` for dependencies with `yield` that exit before the response is sent (#14262)"
+2025-10-31,14266,bugfix,Fix security schemes in OpenAPI when added at the top level app (#14266)
+2025-10-30,14256,refactor,"Reduce internal cyclic recursion in dependencies, from 2 functions calling each other to 1 calling itself (#14256)"
+2025-10-30,14255,refactor,"Refactor internals of dependencies, simplify code and remove `get_param_sub_dependant` (#14255)"
+2025-10-30,14254,refactor,"Refactor internals of dependencies, simplify using dataclasses (#14254)"
+2025-10-29,14246,bugfix,Fix separation of schemas with nested models introduced in 0.119.0 (#14246)
+2025-10-20,14186,bugfix,Fix internal Pydantic v1 compatibility (warnings) for Python 3.14 and Pydantic 2.12.1 (#14186)
+2025-10-11,14168,feature,"Add support for `from pydantic.v1 import BaseModel`, mixed Pydantic v1 and v2 models in the same app (#14168)"
+2025-10-08,12942,bugfix,Fix tagged discriminated union not recognized as body field (#12942)
+2025-09-29,14099,bugfix,"Fix support for `StreamingResponse`s with dependencies with `yield` or `UploadFile`s, close after the response is done (#14099)"
+2025-09-22,14102,refactor,Refactor sponsor image handling (#14102)
+2025-09-21,14097,bugfix,Fix sponsor display issue by hiding element on image error (#14097)
+2025-09-21,14096,bugfix,Hide sponsor badge when sponsor image is not displayed (#14096)
+2025-09-20,11194,bugfix,Fix validation error when `File` is declared after `Form` parameter (#11194)
+2025-09-20,9704,performance,Fix `default_factory` for response model field with Pydantic V1 (#9704)
+2025-09-20,9425,feature,Allow `None` as return type for bodiless responses (#9425)
+2025-09-20,6039,bugfix,Fix inconsistent processing of model docstring formfeed char with Pydantic V1 (#6039)
+2025-09-20,4972,bugfix,Fix `jsonable_encoder` alters `json_encoders` of Pydantic v1 objects (#4972)
+2025-09-20,13639,feature,Allow array values for OpenAPI schema `type` field (#13639)
+2025-09-20,13689,refactor,Create `dependency-cache` dict in `solve_dependencies` only if `None` (don't re-create if empty) (#13689)
+2025-09-20,13694,bugfix,Reenable `allow_arbitrary_types` when only 1 argument is used on the API endpoint (#13694)
+2025-09-20,13713,feature,Add OpenAPI `external_docs` parameter to `FastAPI` (#13713)
+2025-09-20,14022,bugfix,Fix `inspect.getcoroutinefunction()` can break testing with `unittest.mock.patch()` (#14022)
+2025-08-31,13714,bugfix,Prevent scroll-to-top on restart/fast buttons in `termynal.js` (#13714)
+2025-07-07,13870,feature,Add support for deploying to FastAPI Cloud with `fastapi deploy` (#13870)
+2025-06-26,13827,bugfix,Fix support for unions when using `Form` (#13827)
+2025-06-17,11460,feature,Add `refreshUrl` parameter in `OAuth2PasswordBearer` (#11460)
+2025-06-17,13698,bugfix,Fix truncating the model's description with form feed (`\f`) character for Pydantic V2 (#13698)
