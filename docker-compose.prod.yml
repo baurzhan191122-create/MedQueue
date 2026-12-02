@@ -1,0 +1,24 @@
+# Пилот / prod: ҚР-дағы VPS-те (ADR-003). HTTPS — Caddy (Let's Encrypt, тегін).
+#   export TAG=<sha> DOMAIN=medqueue.example.kz
+#   docker compose -f docker-compose.prod.yml up -d
+services:
+  app:
+    image: ghcr.io/baurzhan191122-create/medqueue:${TAG:-latest}
+    env_file: .env            # MEDQUEUE_SECRET_KEY, MEDQUEUE_ADMIN_PASSWORD (репозиторийге қосылмайды)
+    environment:
+      MEDQUEUE_SECURE_COOKIES: "1"
+      MEDQUEUE_RETENTION_DAYS: "90"
+    volumes: ["/srv/medqueue/data:/data"]
+    restart: unless-stopped
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [app]
+    restart: unless-stopped
+volumes:
+  caddy-data:

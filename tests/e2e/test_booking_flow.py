@@ -45,7 +45,8 @@ def page(browser):
     context = browser.new_context(viewport={"width": 1280, "height": 900})
     pg = context.new_page()
     errors = []
-    pg.on("console", lambda m: errors.append(m.text) if m.type == "error" and "fonts" not in m.text else None)
+    # Сыртқы шрифттер (Google Fonts) желісіз ортада жүктелмеуі мүмкін — бұл қосымшаның қатесі емес
+    pg.on("console", lambda m: errors.append(m.text) if m.type == "error" and "net::ERR_" not in m.text else None)
     pg.errors = errors
     yield pg
     context.close()
@@ -105,3 +106,14 @@ def test_mobile_layout_has_no_horizontal_scroll(base_url, browser):
         overflow = pg.evaluate("document.documentElement.scrollWidth - window.innerWidth")
         assert overflow <= 1, path
     pg.close()
+
+
+def test_stylesheet_is_applied(base_url, browser):
+    """INC-002 регрессия тесті: CSS файлы 200 қайтарса да, бұзылған синтаксистен стильдер қолданылмауы мүмкін."""
+    pg = browser.new_page()
+    pg.goto(base_url)
+    bg = pg.evaluate("getComputedStyle(document.querySelector('.btn-primary')).backgroundColor")
+    header_h = pg.evaluate("document.querySelector('.header').getBoundingClientRect().height")
+    pg.close()
+    assert bg == "rgb(0, 140, 124)", bg   # --green: #008c7c
+    assert header_h == 88
