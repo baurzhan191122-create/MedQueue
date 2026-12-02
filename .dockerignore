@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+__pycache__
+*.db
+*.db-*
+tests
+docs
+ai
+pm
+data
+load
+*.md

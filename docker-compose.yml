@@ -1,0 +1,24 @@
+# Жергілікті демо-стенд: қосымша + мониторинг (ЗС 11: Uptime Kuma)
+#   docker compose up -d --build
+#   Қосымша:     http://localhost:8000
+#   Uptime Kuma: http://localhost:3001  → монитор қосыңыз: HTTP, URL = http://app:8000/healthz, интервал 60 с
+services:
+  app:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      MEDQUEUE_SECRET_KEY: ${MEDQUEUE_SECRET_KEY:-change-me-local-only}
+      MEDQUEUE_ADMIN_PASSWORD: ${MEDQUEUE_ADMIN_PASSWORD:-demo-admin}
+      MEDQUEUE_RETENTION_DAYS: "90"
+    volumes: ["medqueue-data:/data"]
+    restart: unless-stopped
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    ports: ["3001:3001"]
+    volumes: ["kuma-data:/app/data"]
+    restart: unless-stopped
+
+volumes:
+  medqueue-data:
+  kuma-data:

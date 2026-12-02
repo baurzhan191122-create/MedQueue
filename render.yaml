@@ -1,0 +1,18 @@
+# Render Blueprint (тегін тариф). Құпияларды Render Dashboard → Environment бөлімінде орнатыңыз.
+services:
+  - type: web
+    name: medqueue-kz
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 1 --threads 4 --bind 0.0.0.0:$PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: MEDQUEUE_SECRET_KEY
+        generateValue: true
+      - key: MEDQUEUE_ADMIN_PASSWORD
+        sync: false
+      - key: MEDQUEUE_SECURE_COOKIES
+        value: "1"
