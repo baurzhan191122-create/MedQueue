@@ -1,8 +1,8 @@
 {
   "source": "git log --first-parent main",
   "period": "2026-11-03 — 2026-12-02",
-  "deploys": 9,
-  "deploy_frequency_per_week": 2.14,
+  "deploys": 12,
+  "deploy_frequency_per_week": 2.86,
   "lead_time_median_hours": 0.0,
   "lead_time_p85_hours": 0.0,
   "change_failure_rate_pct": 0.0,
