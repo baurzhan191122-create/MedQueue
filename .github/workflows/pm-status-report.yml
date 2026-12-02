@@ -1,0 +1,36 @@
+# ЗС 13: PM-ассистент — апта сайынғы статус-есептің нобайы (трекер + репозиторий деректерінен)
+name: Weekly PM status report
+
+on:
+  schedule:
+    - cron: "0 3 * * 5"   # жұма 08:00 (Астана)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+  actions: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Есепті генерациялау
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Тегін LLM API (OpenAI-үйлесімді: Groq / OpenRouter / Google AI Studio). Бос болса — тек шаблон.
+          LLM_API_URL: ${{ vars.LLM_API_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+        run: python pm/assistant/status_report.py --repo ${{ github.repository }} --days 7 --out pm/assistant/out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weekly-status-report
+          path: pm/assistant/out/

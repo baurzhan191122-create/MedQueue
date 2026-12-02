@@ -3,3 +3,8 @@ __pycache__/
 *.db
 .env
 .venv/
+reports/
+/load/out/locust*
+/pm/dora/out/
+/pm/assistant/out/
+/tmp/

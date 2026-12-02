@@ -1,0 +1,4 @@
+# Негізгі бұтаққа өзгерістер үшін ревью міндетті (Settings → Branches → Require review from Code Owners)
+*                   @baurzhan191122-create
+/medqueue/          @baurzhan191122-create
+/docs/              @baurzhan191122-create

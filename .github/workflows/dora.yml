@@ -1,0 +1,31 @@
+# ЗС 10: DORA метрикаларын апта сайын GitHub API арқылы есептеу
+name: DORA metrics
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"   # дүйсенбі 09:00 (Астана)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  deployments: read
+
+jobs:
+  dora:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests matplotlib
+      - run: python pm/dora/dora_metrics.py --source github --repo ${{ github.repository }} --out pm/dora/out
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dora-dashboard
+          path: pm/dora/out/

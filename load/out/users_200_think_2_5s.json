@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-03T02:15:29",
+  "target": "local werkzeug threaded server",
+  "users": 200,
+  "think_time_s": 2.5,
+  "requests": 4000,
+  "elapsed_s": 52.08,
+  "rps": 76.8,
+  "p50_ms": 1.7,
+  "p95_ms": 3.6,
+  "p99_ms": 5.2,
+  "max_ms": 15.7,
+  "error_rate_pct": 0.0,
+  "by_path_p95_ms": {
+    "/": 3.0,
+    "/api/queue": 3.6,
+    "/api/slots": 3.9,
+    "/healthz": 3.6
+  },
+  "nfr_01_p95_lt_800ms": true
+}
