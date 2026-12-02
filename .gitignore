@@ -8,3 +8,5 @@ reports/
 /pm/dora/out/
 /pm/assistant/out/
 /tmp/
+/ai/evals/results/rules.json
+/ai/evals/results/rules.md
