@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+{% block title %}Кезек таблосы — MedQueue KZ{% endblock %}
+{% block content %}
+<div class="kicker">ЭЛЕКТРОНДЫҚ КЕЗЕК</div>
+<h1>Кезек таблосы</h1>
+<p class="lead">Емхана холындағы экранға арналған бет. Пациенттердің аты-жөні көрсетілмейді — тек кезек нөмірлері. Деректер әр 10 секунд сайын жаңарады.</p>
+<div class="toolbar">
+  <label>Күні <input type="date" id="boardDate"></label>
+  <span class="muted" id="boardUpdated"></span>
+</div>
+<div class="board" id="board">
+  {% for d in doctors %}<div class="board-card"><div class="role">{{ d.role }}</div><h3>{{ d.name }}</h3><small>{{ d.clinic }}</small><div class="board-current idle">—</div></div>{% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='queue.js') }}"></script>{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "layout.html" %}
+{% block title %}Тіркеу бөлімі — MedQueue KZ{% endblock %}
+{% block nav_actions %}
+<form method="post" action="{{ url_for('admin.logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn btn-ghost btn-small" type="submit">Шығу</button></form>
+{% endblock %}
+{% block content %}
+<div class="kicker">ТІРКЕУ БӨЛІМІНІҢ ПАНЕЛІ</div>
+<h1>Күндік кезек</h1>
+{% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+
+<form class="toolbar" method="get">
+  <label>Күні <input type="date" name="date" value="{{ day }}"></label>
+  <label>Дәрігер
+    <select name="doctor_id">
+      <option value="">Барлығы</option>
+      {% for d in doctors %}<option value="{{ d.id }}" {% if doctor_id == d.id %}selected{% endif %}>{{ d.name }} — {{ d.role }}</option>{% endfor %}
+    </select>
+  </label>
+  <button class="btn btn-primary btn-small" type="submit">Көрсету</button>
+  <a class="btn btn-ghost btn-small" href="{{ url_for('admin.export_csv', date=day, doctor_id=doctor_id or '') }}">CSV экспорт</a>
+  <a class="btn btn-ghost btn-small" href="{{ url_for('public.queue_board') }}" target="_blank">Табло ↗</a>
+</form>
+
+<div class="kpis">
+  <div class="kpi"><strong>{{ stats.total }}</strong><span>Барлық жазылу</span></div>
+  <div class="kpi"><strong>{{ stats.counts.waiting }}</strong><span>Күтілуде</span></div>
+  <div class="kpi"><strong>{{ stats.counts.done }}</strong><span>Қабылданды</span></div>
+  <div class="kpi"><strong>{{ stats.counts.cancelled }}</strong><span>Бас тартылды</span></div>
+  <div class="kpi"><strong>{{ stats.no_show_rate }}%</strong><span>Келмегендер (no-show)</span></div>
+</div>
+
+<div class="table-wrap">
+<table class="grid">
+  <thead><tr><th>Уақыт</th><th>Кезек №</th><th>Талон</th><th>Пациент</th><th>Телефон</th><th>Дәрігер</th><th>Статус</th><th>Әрекет</th></tr></thead>
+  <tbody>
+  {% for r in items %}
+    <tr>
+      <td><strong>{{ r.visit_time }}</strong></td>
+      <td>{{ r.queue_no }}</td>
+      <td>{{ r.ticket }}</td>
+      <td>{{ r.patient }}</td>
+      <td>{{ r.phone }}</td>
+      <td>{{ r.doctor }}</td>
+      <td><span class="badge {{ r.status }}">{{ STATUS_LABELS[r.status] }}</span></td>
+      <td>
+        <div class="actions">
+        {% for s in r.next %}
+          <form method="post" action="{{ url_for('admin.set_status', ticket=r.ticket) }}">
+            <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+            <input type="hidden" name="status" value="{{ s }}">
+            <input type="hidden" name="back" value="{{ request.full_path }}">
+            <button type="submit">{{ {'called':'Шақыру','done':'Қабылданды','no_show':'Келмеді','cancelled':'Бас тарту','waiting':'Кезекке қайтару'}[s] }}</button>
+          </form>
+        {% endfor %}
+        </div>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="muted">Бұл күнге жазылу жоқ.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<div class="two-col">
+  <div class="table-wrap">
+    <table class="grid">
+      <thead><tr><th>Дәрігер бойынша жүктеме</th><th></th><th>Саны</th></tr></thead>
+      <tbody>
+      {% set mx = (stats.by_doctor|map(attribute='n')|max) or 1 %}
+      {% for d in stats.by_doctor %}
+        <tr><td>{{ d.name }} <span class="muted">· {{ d.role }}</span></td><td class="bar-cell"><div class="bar"><i data-w="{{ (d.n / mx * 100)|round|int }}"></i></div></td><td>{{ d.n }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="table-wrap">
+    <table class="grid">
+      <thead><tr><th>Аудит журналы (соңғы 15)</th><th>Әрекет</th><th>Талон</th></tr></thead>
+      <tbody>
+      {% for a in audit_rows %}
+        <tr><td class="muted">{{ a.at.replace('T',' ') }}</td><td>{{ a.actor }} · {{ a.action }}</td><td>{{ a.ticket or '' }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<form method="post" action="{{ url_for('admin.purge') }}" class="toolbar">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <span class="muted">Сақтау мерзімі: {{ retention }} күн. Ескі жазбалар іске қосылғанда автоматты жойылады.</span>
+  <button class="btn btn-ghost btn-small" type="submit">Қазір тазалау</button>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='admin.js') }}"></script>{% endblock %}
