@@ -1,17 +1,17 @@
 {
   "source": "git log --first-parent main",
   "period": "2026-11-03 — 2026-12-02",
-  "deploys": 12,
-  "deploy_frequency_per_week": 2.86,
+  "deploys": 14,
+  "deploy_frequency_per_week": 3.33,
   "lead_time_median_hours": 0.0,
   "lead_time_p85_hours": 0.0,
-  "change_failure_rate_pct": 0.0,
-  "time_to_restore_median_hours": null,
-  "failed_deploys": 0,
+  "change_failure_rate_pct": 7.1,
+  "time_to_restore_median_hours": 0.01,
+  "failed_deploys": 1,
   "levels": {
     "deploy_frequency": "High",
     "lead_time": "Elite",
-    "change_failure_rate": "Elite",
-    "time_to_restore": "деректер жоқ"
+    "change_failure_rate": "High",
+    "time_to_restore": "Elite"
   }
 }
