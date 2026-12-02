@@ -53,13 +53,25 @@ def page(browser):
 
 
 def test_full_patient_and_registry_flow(base_url, page):
+    # 1. Тіркелмеген пациент жазылғысы келеді → кіру/тіркелу ұсынылады
     page.goto(base_url)
+    page.click("#doctors .doctor-card >> nth=0 >> .doctor-btn")
+    page.wait_for_selector("#authPrompt")
+    page.click("#authPrompt a:has-text('Тіркелу')")
+
+    # 2. Тіркелу
+    page.fill("input[name=name]", "Бауыржан Тоганасов")
+    page.fill("input[name=phone]", "+7 777 123 45 67")
+    page.fill("input[name=password]", "Parol2026")
+    page.fill("input[name=password2]", "Parol2026")
+    page.check("input[name=consent]")
+    page.click("form.auth-form [type=submit]")
+    page.wait_for_url("**/#doctors")
+
+    # 3. Жазылу
     page.click("#doctors .doctor-card >> nth=0 >> .doctor-btn")
     page.wait_for_selector(".slot:not([disabled])")
     page.click(".slot:not([disabled]) >> nth=1")
-    page.fill("input[name=patient]", "Бауыржан Тоганасов")
-    page.fill("input[name=phone]", "+7 777 123 45 67")
-    page.check("input[name=consent]")
     page.click("#bookingForm [type=submit]")
     page.wait_for_selector("#bookingSuccess:not(.hidden)")
     ticket = page.inner_text("#successTicket").strip()
@@ -67,30 +79,30 @@ def test_full_patient_and_registry_flow(base_url, page):
     info = page.inner_text("#successInfo")
     queue_no = re.search(r"Т-\d\d", info).group(0)
     visit_date = re.search(r"\d{4}-\d\d-\d\d", info).group(0)
-    page.click("#bookingSuccess [data-close]")
 
-    # Менің жазылуларым — localStorage-тан автоматты толтырылады
-    page.click(".nav-actions [data-open=history]")
-    page.click("#historyForm button")
-    page.wait_for_selector(".history-item")
-    assert ticket in page.inner_text("#historyResults")
-    page.click("#historyOverlay [data-close]")
+    # 4. Жеке кабинет
+    page.goto(base_url + "/account")
+    assert ticket in page.inner_text("main")
 
-    # Маман таңдау көмекшісі
+    # 5. Маман таңдау көмекшісі
+    page.goto(base_url + "/#helper")
     page.fill("#helperText", "Терімде қышитын бөртпе пайда болды")
     page.click("#helperForm [type=submit]")
     page.wait_for_selector("#helperResult h3")
     assert page.inner_text("#helperResult h3") == "Дерматолог"
 
-    # Тіркеу бөлімі: кіру → шақыру
+    # 6. Шығу → тіркеу бөлімі: admin кіреді → шақырады
+    page.click("header form button:has-text('Шығу')")
     page.goto(base_url + "/admin/login")
     page.fill("input[name=password]", "e2e-pass")
-    page.click("button[type=submit]")
+    page.click("form.auth-form [type=submit]")
     page.goto(f"{base_url}/admin/?date={visit_date}")
     page.click(f"tr:has-text('{ticket}') button:has-text('Шақыру')")
     assert "Шақырылды" in page.inner_text(f"tr:has-text('{ticket}')")
+    page.goto(base_url + "/admin/patients")
+    assert "Бауыржан Тоганасов" in page.inner_text("main")
 
-    # Кезек таблосы
+    # 7. Кезек таблосы
     page.goto(base_url + "/queue")
     page.fill("#boardDate", visit_date)
     page.dispatch_event("#boardDate", "change")
@@ -101,7 +113,7 @@ def test_full_patient_and_registry_flow(base_url, page):
 
 def test_mobile_layout_has_no_horizontal_scroll(base_url, browser):
     pg = browser.new_page(viewport={"width": 390, "height": 844})
-    for path in ("/", "/queue", "/privacy"):
+    for path in ("/", "/queue", "/privacy", "/register", "/login", "/admin/login"):
         pg.goto(base_url + path)
         overflow = pg.evaluate("document.documentElement.scrollWidth - window.innerWidth")
         assert overflow <= 1, path

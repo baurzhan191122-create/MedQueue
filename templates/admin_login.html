@@ -1,19 +1,15 @@
 {% extends "layout.html" %}
 {% block title %}Тіркеу бөліміне кіру — MedQueue KZ{% endblock %}
 {% block content %}
-<div class="login-box">
+<div class="auth-box">
   <div class="kicker">ТІРКЕУ БӨЛІМІ</div>
-  <h1>Кіру</h1>
-  {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
-  {% if enabled %}
-  <form method="post">
+  <h1>Панельге кіру</h1>
+  <form method="post" class="auth-form">
     <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-    <label class="muted" for="pw">Құпиясөз</label>
-    <input id="pw" name="password" type="password" autocomplete="current-password" required autofocus>
+    <label>Логин<input name="login" value="admin" required autocomplete="username"></label>
+    <label>Құпиясөз<input name="password" type="password" autocomplete="current-password" required autofocus></label>
     <button class="btn btn-primary form-submit" type="submit">Кіру ↗</button>
   </form>
-  {% else %}
-  <p class="lead">Панель өшірулі: сервер айнымалысы <code>MEDQUEUE_ADMIN_PASSWORD</code> орнатылмаған. README.md нұсқаулығын қараңыз.</p>
-  {% endif %}
+  {% if default_hint %}<p class="muted auth-alt">Демо-режим: алғашқы кіруден кейін құпиясөзді панельде ауыстырыңыз (README → «Тіркеу бөлімі»).</p>{% endif %}
 </div>
 {% endblock %}

@@ -15,10 +15,10 @@
       <a href="{{ url_for('public.queue_board') }}">Кезек таблосы</a>
       <a href="{{ url_for('public.privacy') }}">Құпиялылық</a>
     </nav>
-    {% block nav_actions %}<a class="btn btn-primary btn-small" href="{{ url_for('public.home') }}">Қабылдауға жазылу <span>↗</span></a>{% endblock %}
+    <div class="nav-actions nav-actions-always">{% block nav_actions %}{% include "_user_nav.html" %}{% endblock %}</div>
   </div>
 </header>
-<main class="page"><div class="wrap">{% block content %}{% endblock %}</div></main>
+<main class="page"><div class="wrap">{% include "_flash.html" %}{% block content %}{% endblock %}</div></main>
 <footer><div class="wrap footer"><span>© 2026 MedQueue KZ · Оқу жобасы · нұсқа {{ config.APP_VERSION }}</span><span>Жасалған: Қазақстанда ♡</span></div></footer>
 {% block scripts %}{% endblock %}
 </body>

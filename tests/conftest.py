@@ -38,31 +38,51 @@ def client(app):
     return app.test_client()
 
 
+def csrf_from(html: str) -> str:
+    return re.search(r'name="(?:csrf|csrf-token)" (?:value|content)="([^"]+)"', html).group(1)
+
+
+PATIENT = {"name": "Бауыржан Тоганасов", "phone": "+7 777 123 45 67", "password": "Parol2026"}
+
+
+def register(client, name=PATIENT["name"], phone=PATIENT["phone"], password=PATIENT["password"], consent=True):
+    token = csrf_from(client.get("/register").get_data(as_text=True))
+    data = {"csrf": token, "name": name, "phone": phone, "password": password, "password2": password}
+    if consent:
+        data["consent"] = "on"
+    return client.post("/register", data=data)
+
+
+def login(client, phone=PATIENT["phone"], password=PATIENT["password"]):
+    token = csrf_from(client.get("/login").get_data(as_text=True))
+    return client.post("/login", data={"csrf": token, "phone": phone, "password": password})
+
+
+def api_csrf(client) -> str:
+    return csrf_from(client.get("/").get_data(as_text=True))
+
+
 @pytest.fixture()
-def book(client):
+def patient(client):
+    assert register(client).status_code == 302
+    client.csrf = api_csrf(client)
+    return client
+
+
+@pytest.fixture()
+def book(patient):
     def _book(**overrides):
-        payload = {
-            "patient": "Бауыржан Тоганасов",
-            "phone": "+7 777 123 45 67",
-            "doctor_id": 1,
-            "date": next_workday().isoformat(),
-            "time": "10:00",
-            "consent": True,
-        }
+        payload = {"doctor_id": 1, "date": next_workday().isoformat(), "time": "10:00"}
         payload.update(overrides)
-        return client.post("/api/appointments", json=payload)
+        return patient.post("/api/appointments", json=payload, headers={"X-CSRF-Token": patient.csrf})
     return _book
 
 
-def csrf_from(html: str) -> str:
-    return re.search(r'name="csrf" value="([^"]+)"', html).group(1)
-
-
 @pytest.fixture()
-def admin(client):
-    token = csrf_from(client.get("/admin/login").get_data(as_text=True))
-    resp = client.post("/admin/login", data={"csrf": token, "password": ADMIN_PASSWORD})
-    assert resp.status_code == 302
-    page = client.get("/admin/").get_data(as_text=True)
-    client.csrf = csrf_from(page)
-    return client
+def admin(app):
+    c = app.test_client()
+    token = csrf_from(c.get("/admin/login").get_data(as_text=True))
+    resp = c.post("/admin/login", data={"csrf": token, "login": "admin", "password": ADMIN_PASSWORD})
+    assert resp.status_code == 302, resp.get_data(as_text=True)[:300]
+    c.csrf = csrf_from(c.get("/admin/").get_data(as_text=True))
+    return c

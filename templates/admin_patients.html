@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+{% block title %}Пациенттер — MedQueue KZ{% endblock %}
+{% block content %}
+<div class="kicker">ТІРКЕУ БӨЛІМІ</div>
+<h1>Тіркелген пациенттер</h1>
+<div class="toolbar"><a class="btn btn-ghost btn-small" href="{{ url_for('admin.dashboard') }}">← Күндік кезек</a><span class="muted">Барлығы: {{ rows|length }}</span></div>
+<div class="table-wrap">
+<table class="grid">
+  <thead><tr><th>Аты-жөні</th><th>Телефон</th><th>Тіркелген</th><th>Соңғы кіру</th><th>Жазылулар</th><th>Белсенді</th><th>Келмеді</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr><td>{{ r.name }}</td><td>{{ r.login }}</td><td class="muted">{{ r.created_at.replace('T',' ') }}</td><td class="muted">{{ (r.last_login_at or '').replace('T',' ') }}</td><td>{{ r.total }}</td><td>{{ r.active or 0 }}</td><td>{{ r.no_show or 0 }}</td></tr>
+  {% else %}
+    <tr><td colspan="7" class="muted">Әзірге тіркелген пациент жоқ.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -13,9 +13,11 @@
   const kzToday = () => new Date(Date.now() + 5 * 3600 * 1000).toISOString().slice(0, 10);
   const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
+  const csrf = (document.querySelector('meta[name=csrf-token]') || {}).content || '';
+
   async function api(url, options = {}) {
     const res = await fetch(url, {
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
       ...options,
       body: options.body ? JSON.stringify(options.body) : undefined,
     });
@@ -34,13 +36,12 @@
   }
 
   // ---------- Модальдық терезелер ----------
-  const overlays = { booking: $('#bookingOverlay'), history: $('#historyOverlay') };
+  const overlays = { booking: $('#bookingOverlay') };
   let lastFocus = null;
 
   function openModal(name, doctorId) {
     lastFocus = document.activeElement;
-    if (name === 'booking') resetBooking(doctorId);
-    if (name === 'history') prefillHistory();
+    if (name === 'booking' && form) resetBooking(doctorId);
     overlays[name].classList.add('show');
     document.body.style.overflow = 'hidden';
     $('#mobileMenu').classList.remove('show');
@@ -79,13 +80,11 @@
     });
   }));
 
-  // ---------- Жазылу ----------
+  // ---------- Жазылу (тек кірген пациентке; әйтпесе модальда кіру/тіркелу ұсынылады) ----------
   const form = $('#bookingForm');
   const dateInput = $('#visitDate');
   const slotsBox = $('#slots');
   const timeInput = $('#visitTime');
-  dateInput.min = kzToday();
-  dateInput.max = addDays(kzToday(), 30);
 
   function nextWorkday(iso) {
     let d = iso;
@@ -132,98 +131,45 @@
     }
   }
 
-  form.doctor_id.addEventListener('change', loadSlots);
-  dateInput.addEventListener('change', loadSlots);
-  slotsBox.addEventListener('click', (e) => {
-    const b = e.target.closest('.slot');
-    if (!b || b.disabled) return;
-    $$('.slot', slotsBox).forEach((x) => x.classList.remove('selected'));
-    b.classList.add('selected');
-    timeInput.value = b.dataset.time;
-  });
+  if (form) {
+    dateInput.min = kzToday();
+    dateInput.max = addDays(kzToday(), 30);
+    form.doctor_id.addEventListener('change', loadSlots);
+    dateInput.addEventListener('change', loadSlots);
+    slotsBox.addEventListener('click', (e) => {
+      const b = e.target.closest('.slot');
+      if (!b || b.disabled) return;
+      $$('.slot', slotsBox).forEach((x) => x.classList.remove('selected'));
+      b.classList.add('selected');
+      timeInput.value = b.dataset.time;
+    });
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const err = $('#bookingError');
-    err.textContent = '';
-    if (!form.doctor_id.value) { err.textContent = 'Дәрігерді таңдаңыз.'; return; }
-    if (!timeInput.value) { err.textContent = 'Бос уақытты таңдаңыз.'; return; }
-    if (form.patient.value.trim().length < 3) { err.textContent = 'Аты-жөніңізді жазыңыз.'; return; }
-    if (!form.consent.checked) { err.textContent = 'Дербес деректерді өңдеуге келісім беріңіз.'; return; }
-
-    const btn = $('[type=submit]', form);
-    btn.disabled = true;
-    btn.textContent = 'Жіберілуде...';
-    try {
-      const r = await api('/api/appointments', {
-        method: 'POST',
-        body: {
-          doctor_id: Number(form.doctor_id.value), date: dateInput.value, time: timeInput.value,
-          patient: form.patient.value, phone: form.phone.value, consent: form.consent.checked,
-        },
-      });
-      form.classList.add('hidden');
-      $('#bookingSuccess').classList.remove('hidden');
-      $('#successTicket').textContent = r.ticket;
-      $('#successInfo').innerHTML = `Кезек нөмірі: <strong>${escapeHtml(r.queue_no)}</strong><br>${escapeHtml(r.doctor)} · ${escapeHtml(r.role)}<br>${escapeHtml(r.clinic)}<br>${escapeHtml(r.date)} · ${escapeHtml(r.time)}`;
-      try { localStorage.setItem('mq_last', JSON.stringify({ phone: form.phone.value, ticket: r.ticket })); } catch { /* жеке режим */ }
-    } catch (ex) {
-      err.textContent = ex.message;
-      loadSlots();
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Жазылуды растау ↗';
-    }
-  });
-
-  $('#copyTicket').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText($('#successTicket').textContent); notify('Талон коды көшірілді'); }
-    catch { notify('Кодты қолмен көшіріңіз'); }
-  });
-
-  // ---------- Менің жазылуларым ----------
-  const historyForm = $('#historyForm');
-  function prefillHistory() {
-    try {
-      const last = JSON.parse(localStorage.getItem('mq_last') || 'null');
-      if (last && !$('#historyPhone').value) { $('#historyPhone').value = last.phone; $('#historyTicket').value = last.ticket; }
-    } catch { /* localStorage жоқ (жеке режим) */ }
-  }
-
-  historyForm.addEventListener('submit', (e) => { e.preventDefault(); loadHistory(); });
-
-  async function loadHistory() {
-    const phone = $('#historyPhone').value.trim();
-    const ticket = $('#historyTicket').value.trim().toUpperCase();
-    const box = $('#historyResults');
-    box.textContent = 'Жүктелуде...';
-    try {
-      const items = await api('/api/appointments/lookup', { method: 'POST', body: { phone, ticket } });
-      box.innerHTML = items.map((a) => `
-        <div class="history-item status-${escapeHtml(a.status)}">
-          <strong>${escapeHtml(a.ticket)} · ${escapeHtml(a.queue_no)} · ${escapeHtml(a.status_label)}</strong>
-          <p>${escapeHtml(a.doctor)} (${escapeHtml(a.role)})<br>${escapeHtml(a.clinic)}<br>${escapeHtml(a.visit_date)} · ${escapeHtml(a.visit_time)}</p>
-          ${a.cancellable ? `<button type="button" data-cancel="${escapeHtml(a.ticket)}">Жазылудан бас тарту</button>` : ''}
-        </div>`).join('');
-      $$('[data-cancel]', box).forEach((b) => b.addEventListener('click', () => cancelBooking(b, phone)));
-    } catch (err) {
-      box.textContent = err.message;
-    }
-  }
-
-  async function cancelBooking(button, phone) {
-    if (button.dataset.confirm !== '1') {
-      button.dataset.confirm = '1';
-      button.textContent = 'Растау үшін тағы басыңыз';
-      return;
-    }
-    try {
-      await api(`/api/appointments/${encodeURIComponent(button.dataset.cancel)}/cancel`, { method: 'POST', body: { phone } });
-      notify('Жазылудан бас тартылды');
-      loadHistory();
-    } catch (err) {
-      notify(err.message);
-    }
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = $('#bookingError');
+      err.textContent = '';
+      if (!form.doctor_id.value) { err.textContent = 'Дәрігерді таңдаңыз.'; return; }
+      if (!timeInput.value) { err.textContent = 'Бос уақытты таңдаңыз.'; return; }
+      const btn = $('[type=submit]', form);
+      btn.disabled = true;
+      btn.textContent = 'Жіберілуде...';
+      try {
+        const r = await api('/api/appointments', {
+          method: 'POST',
+          body: { doctor_id: Number(form.doctor_id.value), date: dateInput.value, time: timeInput.value },
+        });
+        form.classList.add('hidden');
+        $('#bookingSuccess').classList.remove('hidden');
+        $('#successTicket').textContent = r.ticket;
+        $('#successInfo').innerHTML = `Кезек нөмірі: <strong>${escapeHtml(r.queue_no)}</strong><br>${escapeHtml(r.doctor)} · ${escapeHtml(r.role)}<br>${escapeHtml(r.clinic)}<br>${escapeHtml(r.date)} · ${escapeHtml(r.time)}`;
+      } catch (ex) {
+        err.textContent = ex.message;
+        loadSlots();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Жазылуды растау ↗';
+      }
+    });
   }
 
   // ---------- Маман таңдау көмекшісі ----------

@@ -15,7 +15,7 @@ from flask import Flask, g, request
 from . import db
 from .security import set_security_headers
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -52,6 +52,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         SECRET_KEY=secret or secrets.token_hex(32),
         DATABASE=os.environ.get("MEDQUEUE_DB", str(ROOT / "medqueue.db")),
         ADMIN_PASSWORD=os.environ.get("MEDQUEUE_ADMIN_PASSWORD", ""),
+        DEFAULT_ADMIN_PASSWORD="admin2026",  # тек env орнатылмаған демо үшін; панель ауыстыруды талап етеді
         RETENTION_DAYS=int(os.environ.get("MEDQUEUE_RETENTION_DAYS", "90")),
         RATELIMIT_ENABLED=os.environ.get("MEDQUEUE_RATELIMIT", "1") == "1",
         APP_VERSION=os.environ.get("RENDER_GIT_COMMIT", os.environ.get("GIT_SHA", __version__))[:12],
@@ -70,7 +71,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         warning = "MEDQUEUE_SECRET_KEY орнатылмаған — сессиялар қайта іске қосқанда жойылады"
         app.logger.warning(json.dumps({"event": "config", "warning": warning}, ensure_ascii=False))
 
-    db.init_db(app.config["DATABASE"])
+    db.init_db(app.config["DATABASE"], app.config["ADMIN_PASSWORD"], app.config["DEFAULT_ADMIN_PASSWORD"])
     with db.connect(app.config["DATABASE"]) as conn:
         db.purge_old(conn, app.config["RETENTION_DAYS"])
 
@@ -78,8 +79,10 @@ def create_app(test_config: dict | None = None) -> Flask:
     app.after_request(set_security_headers)
 
     from .admin import bp as admin_bp
+    from .auth import bp as auth_bp
     from .views import bp as public_bp
 
     app.register_blueprint(public_bp)
+    app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)
     return app

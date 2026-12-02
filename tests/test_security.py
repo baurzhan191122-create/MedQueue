@@ -29,8 +29,8 @@ def test_rate_limit_on_booking(tmp_path):
     reset_rate_limits()
     app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "r.db"), "RATELIMIT_ENABLED": True})
     c = app.test_client()
-    codes = [c.post("/api/appointments/lookup", json={}).status_code for _ in range(12)]
-    assert codes[:10] == [400] * 10
+    codes = [c.post("/api/appointments", json={}).status_code for _ in range(12)]
+    assert codes[:10] == [401] * 10
     assert codes[10] == 429
     reset_rate_limits()
 
@@ -72,3 +72,19 @@ def test_migration_from_v1_schema(tmp_path):
     assert "queue_no" in cols
     tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")]
     assert any(t.startswith("appointments_v1_backup") for t in tables)
+
+
+def test_migration_v2_to_v3_adds_users_and_admin(tmp_path):
+    path = str(tmp_path / "v2.db")
+    conn = sqlite3.connect(path)
+    conn.executescript(db.SCHEMA.split("-- v3:")[0] + "PRAGMA user_version = 2;")  # v2 схемасы (users-сыз)
+    conn.execute("INSERT INTO appointments (ticket, queue_no, patient, phone, doctor_id, clinic, visit_date, visit_time,"
+                 " consent_at, created_at, updated_at) VALUES ('MQ-OLD','Т-01','A B','+77770000000',1,'K','2030-01-07',"
+                 "'09:00','x','x','x')")
+    conn.commit()
+    conn.close()
+    db.init_db(path, "", "admin2026")
+    conn = sqlite3.connect(path)
+    assert "user_id" in [r[1] for r in conn.execute("PRAGMA table_info(appointments)")]
+    assert conn.execute("SELECT role FROM users WHERE login='admin'").fetchone() == ("admin",)
+    assert conn.execute("SELECT COUNT(*) FROM appointments").fetchone()[0] == 1   # ескі жазылу сақталды

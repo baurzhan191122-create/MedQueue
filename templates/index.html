@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f7fafc">
   <meta name="description" content="MedQueue KZ — дәрігерге онлайн жазылу және электрондық кезек (оқу жобасы).">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>MedQueue KZ — Денсаулығыңызға бір қадам жақын</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
@@ -19,8 +20,7 @@
       <a href="{{ url_for('public.queue_board') }}">Кезек таблосы</a>
     </nav>
     <div class="nav-actions">
-      <button class="link-btn" data-open="history">Менің жазылуларым</button>
-      <button class="btn btn-primary btn-small" data-open="booking">Қабылдауға жазылу <span>↗</span></button>
+      {% include "_user_nav.html" %}
     </div>
     <button class="hamb" id="hamb" aria-label="Мәзір" aria-expanded="false">☰</button>
   </div>
@@ -28,12 +28,15 @@
     <a href="#helper">Маман таңдау</a>
     <a href="#doctors">Дәрігерлер</a>
     <a href="{{ url_for('public.queue_board') }}">Кезек таблосы</a>
-    <button data-open="history">Менің жазылуларым</button>
+    {% if current_user and current_user.role == 'patient' %}<a href="{{ url_for('auth.account') }}">👤 Жеке кабинет</a>
+    {% elif current_user %}<a href="{{ url_for('admin.dashboard') }}">⚙ Тіркеу бөлімі</a>
+    {% else %}<a href="{{ url_for('auth.login') }}">Кіру</a><a href="{{ url_for('auth.register') }}">Тіркелу</a>{% endif %}
     <button data-open="booking">Жазылу</button>
   </div>
 </header>
 
 <main>
+  {% with messages = get_flashed_messages() %}{% if messages %}<div class="wrap flash-wrap">{% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}</div>{% endif %}{% endwith %}
   <section class="hero" id="home">
     <div class="wrap hero-grid">
       <div class="hero-copy">
@@ -142,7 +145,7 @@
         <div class="feature-list">
           <div><span class="feature-icon">◷</span><div><strong>Тек бос уақыттар</strong><p>Күнтізбеде алынған слоттар бірден жабылады, қайталанған жазылу болмайды.</p></div></div>
           <div><span class="feature-icon">▤</span><div><strong>Электрондық кезек</strong><p>Талон коды + кезек нөмірі; холлдағы таблода кімнің кезегі екені көрінеді.</p></div></div>
-          <div><span class="feature-icon">♧</span><div><strong>Деректеріңіз қорғалған</strong><p>Жазылуларды көру үшін телефон мен талон коды қажет, деректер {{ retention_days }} күннен кейін жойылады.</p></div></div>
+          <div><span class="feature-icon">♧</span><div><strong>Жеке кабинет</strong><p>Барлық жазылуларыңыз аккаунтта; құпиясөз хэштеліп сақталады, жазбалар {{ retention_days }} күннен кейін жойылады.</p></div></div>
         </div>
       </div>
       <div class="feature-panel">
@@ -182,7 +185,9 @@
     <div class="kicker">ОНЛАЙН ЖАЗЫЛУ</div>
     <h2 id="bookingTitle">Қабылдауға жазылу</h2>
     <p class="modal-sub">Дәрігер мен күнді таңдаңыз — бос уақыттар бірден көрсетіледі.</p>
+    {% if current_user and current_user.role == 'patient' %}
     <form id="bookingForm" novalidate>
+      <div class="booking-who">👤 {{ current_user.name }} · {{ current_user.login }}</div>
       <label>Дәрігер
         <select name="doctor_id" required>
           <option value="">Дәрігерді таңдаңыз</option>
@@ -193,41 +198,28 @@
       <div class="slot-label">Бос уақыт</div>
       <div class="slots" id="slots"><span class="slots-hint">Алдымен дәрігер мен күнді таңдаңыз</span></div>
       <input type="hidden" name="time" id="visitTime">
-      <label>Аты-жөніңіз<input name="patient" required minlength="3" maxlength="80" autocomplete="name" placeholder="Мысалы: Бауыржан Тоганасов"></label>
-      <label>Телефон нөмірі<input name="phone" required type="tel" autocomplete="tel" placeholder="+7 777 123 45 67"></label>
-      <label class="consent"><input type="checkbox" name="consent" required> <span>Дербес деректерімді жазылуды ұйымдастыру мақсатында өңдеуге келісемін (<a href="{{ url_for('public.privacy') }}" target="_blank" rel="noopener">құпиялылық саясаты</a>).</span></label>
       <p class="form-error" id="bookingError" role="alert"></p>
       <button class="btn btn-primary form-submit" type="submit">Жазылуды растау ↗</button>
     </form>
+    {% else %}
+    <div class="auth-prompt" id="authPrompt">
+      <p>Жазылу үшін жеке кабинетке кіріңіз. Тіркелу бір минут алады — тек аты-жөніңіз, телефон және құпиясөз.</p>
+      <a class="btn btn-primary form-submit" href="{{ url_for('auth.register', next='/#doctors') }}">Тіркелу ↗</a>
+      <a class="btn btn-ghost form-submit" href="{{ url_for('auth.login', next='/#doctors') }}">Менің аккаунтым бар — кіру</a>
+      {% if current_user and current_user.role == 'admin' %}<p class="muted">Сіз тіркеу бөлімі ретінде кірдіңіз — жазылу пациент аккаунтынан жасалады.</p>{% endif %}
+    </div>
+    {% endif %}
     <div class="success-box hidden" id="bookingSuccess">
       <div class="success-check">✓</div>
       <h3>Сәтті жазылдыңыз!</h3>
-      <p>Талон коды (сақтап қойыңыз — жазылуды көру және бас тарту үшін керек):</p>
+      <p>Талон коды (жазылу жеке кабинетіңізде сақталды):</p>
       <div class="success-ticket" id="successTicket"></div>
       <p id="successInfo"></p>
       <div class="success-actions">
-        <button class="btn btn-ghost" id="copyTicket" type="button">Кодты көшіру</button>
+        <a class="btn btn-ghost" href="{{ url_for('auth.account') }}">Жеке кабинет</a>
         <button class="btn btn-primary" data-close type="button">Дайын</button>
       </div>
     </div>
-  </div>
-</div>
-
-<!-- Менің жазылуларым -->
-<div class="overlay" id="historyOverlay" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
-  <div class="modal">
-    <button class="modal-close" data-close aria-label="Жабу">×</button>
-    <div class="kicker">ЖЕКЕ ЖАЗЫЛУЛАР</div>
-    <h2 id="historyTitle">Менің жазылуларым</h2>
-    <p class="modal-sub">Қауіпсіздік үшін телефон нөмірі мен кез келген бір талон коды қажет.</p>
-    <form id="historyForm">
-      <div class="form-row">
-        <label>Телефон нөмірі<input id="historyPhone" required type="tel" placeholder="+7 777 123 45 67"></label>
-        <label>Талон коды<input id="historyTicket" required placeholder="MQ-XXXXXX" autocapitalize="characters"></label>
-      </div>
-      <button class="btn btn-primary form-submit">Жазылуларды іздеу ↗</button>
-    </form>
-    <div id="historyResults" class="history-results" aria-live="polite"></div>
   </div>
 </div>
 

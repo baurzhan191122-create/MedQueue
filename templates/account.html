@@ -1,0 +1,58 @@
+{% extends "layout.html" %}
+{% block title %}Жеке кабинет — MedQueue KZ{% endblock %}
+{% block content %}
+<div class="kicker">ЖЕКЕ КАБИНЕТ</div>
+<h1>Сәлеметсіз бе, {{ user.name.split()[0] }}!</h1>
+<p class="lead">Логин: {{ user.login }}. Мұнда барлық жазылуларыңыз сақталады.</p>
+<div class="toolbar"><a class="btn btn-primary btn-small" href="{{ url_for('public.home') }}#doctors">+ Жаңа жазылу</a></div>
+
+{% set upcoming = items | selectattr('upcoming') | list %}
+<h2 class="sub-h">Алдағы қабылдаулар</h2>
+{% if upcoming %}
+<div class="ticket-grid">
+  {% for a in upcoming %}
+  <div class="ticket-card">
+    <div class="panel-top"><span>{{ a.ticket }}</span><span class="badge {{ a.status }}">{{ a.status_label }}</span></div>
+    <div class="ticket-number">{{ a.queue_no }}</div>
+    <div class="ticket-line"><span>Дәрігер</span><strong>{{ a.doctor }}</strong></div>
+    <div class="ticket-line"><span>Мамандық</span><strong>{{ a.role }}</strong></div>
+    <div class="ticket-line"><span>Күні, уақыты</span><strong>{{ a.visit_date }} · {{ a.visit_time }}</strong></div>
+    <div class="ticket-line"><span>Емхана</span><strong>{{ a.clinic }}</strong></div>
+    {% if a.status == 'waiting' %}
+    <form method="post" action="{{ url_for('auth.cancel', ticket=a.ticket) }}" class="cancel-form">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="btn btn-ghost btn-small" type="submit" data-confirm="Жазылудан бас тартасыз ба?">Жазылудан бас тарту</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="muted">Алдағы жазылу жоқ.</p>
+{% endif %}
+
+<h2 class="sub-h">Тарих</h2>
+<div class="table-wrap">
+<table class="grid">
+  <thead><tr><th>Күні</th><th>Уақыты</th><th>Дәрігер</th><th>Кезек №</th><th>Талон</th><th>Статус</th></tr></thead>
+  <tbody>
+  {% for a in items if not a.upcoming %}
+    <tr><td>{{ a.visit_date }}</td><td>{{ a.visit_time }}</td><td>{{ a.doctor }} <span class="muted">· {{ a.role }}</span></td><td>{{ a.queue_no }}</td><td>{{ a.ticket }}</td><td><span class="badge {{ a.status }}">{{ a.status_label }}</span></td></tr>
+  {% else %}
+    <tr><td colspan="6" class="muted">Әзірге жоқ.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<details class="danger-zone">
+  <summary>Аккаунтты жою</summary>
+  <p class="muted">Аккаунт пен дербес деректеріңіз жойылады, күтілудегі жазылулардан бас тартылады. Әрекетті қайтару мүмкін емес.</p>
+  <form method="post" action="{{ url_for('auth.delete_account') }}" class="toolbar">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Құпиясөзді растаңыз <input type="password" name="password" required autocomplete="current-password"></label>
+    <button class="btn btn-ghost btn-small danger" type="submit">Жою</button>
+  </form>
+</details>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='confirm.js') }}"></script>{% endblock %}

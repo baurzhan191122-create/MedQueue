@@ -6,11 +6,12 @@ import csv
 import io
 
 from flask import Blueprint, Response, abort, current_app, flash, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from . import clock
 from .data import ALLOWED_TRANSITIONS, DOCTORS, STATUS_LABELS, doctor_by_id
 from .db import audit, get_db, purge_old
-from .security import admin_password_ok, admin_required, check_csrf, csrf_token, rate_limit
+from .security import admin_required, check_csrf, csrf_token, current_user, login_user, password_problem, rate_limit
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -23,30 +24,75 @@ def _inject():
 @bp.route("/login", methods=["GET", "POST"])
 @rate_limit("admin_login", 10)
 def login():
-    enabled = bool(current_app.config.get("ADMIN_PASSWORD"))
     if request.method == "POST":
         check_csrf()
-        if admin_password_ok(request.form.get("password", "")):
-            session.clear()
-            session["admin"] = True
-            session.permanent = True
-            db = get_db()
-            audit(db, "admin", "login")
-            db.commit()
-            return redirect(url_for("admin.dashboard"))
+        login_name = request.form.get("login", "").strip().lower()
         db = get_db()
-        audit(db, "anonymous", "login_failed")
+        row = db.execute("SELECT id, password_hash FROM users WHERE login=? AND role='admin'", (login_name,)).fetchone()
+        if row and check_password_hash(row["password_hash"], request.form.get("password", "")):
+            db.execute("UPDATE users SET last_login_at=? WHERE id=?", (clock.now().isoformat(timespec="seconds"), row["id"]))
+            audit(db, login_name, "admin_login")
+            db.commit()
+            login_user(row["id"], "admin")
+            return redirect(url_for("admin.dashboard"))
+        audit(db, "anonymous", "admin_login_failed")
         db.commit()
-        flash("Құпиясөз қате.")
-    return render_template("admin_login.html", enabled=enabled)
+        flash("Логин немесе құпиясөз қате.")
+    return render_template("admin_login.html", default_hint=not current_app.config.get("ADMIN_PASSWORD"))
 
 
 @bp.post("/logout")
-@admin_required
 def logout():
     check_csrf()
     session.clear()
     return redirect(url_for("public.home"))
+
+
+def _actor() -> str:
+    user = current_user()
+    return user["login"] if user else "admin"
+
+
+def _uses_default_password() -> bool:
+    if current_app.config.get("ADMIN_PASSWORD"):
+        return False
+    row = get_db().execute("SELECT password_hash FROM users WHERE login='admin'").fetchone()
+    return bool(row) and check_password_hash(row["password_hash"], current_app.config["DEFAULT_ADMIN_PASSWORD"])
+
+
+@bp.route("/password", methods=["GET", "POST"])
+@admin_required
+def change_password():
+    if request.method == "POST":
+        check_csrf()
+        user = current_user()
+        db = get_db()
+        stored = db.execute("SELECT password_hash FROM users WHERE id=?", (user["id"],)).fetchone()["password_hash"]
+        new = request.form.get("new", "")
+        if not check_password_hash(stored, request.form.get("current", "")):
+            flash("Ағымдағы құпиясөз қате.")
+        elif problem := password_problem(new):
+            flash(problem)
+        elif new != request.form.get("new2", ""):
+            flash("Жаңа құпиясөздер сәйкес келмейді.")
+        else:
+            db.execute("UPDATE users SET password_hash=? WHERE id=?", (generate_password_hash(new), user["id"]))
+            audit(db, user["login"], "password_changed")
+            db.commit()
+            flash("Құпиясөз ауыстырылды.")
+            return redirect(url_for("admin.dashboard"))
+    return render_template("admin_password.html", env_managed=bool(current_app.config.get("ADMIN_PASSWORD")))
+
+
+@bp.get("/patients")
+@admin_required
+def patients():
+    rows = get_db().execute(
+        "SELECT u.id, u.name, u.login, u.created_at, u.last_login_at, "
+        "COUNT(a.id) AS total, SUM(a.status IN ('waiting','called')) AS active, SUM(a.status='no_show') AS no_show "
+        "FROM users u LEFT JOIN appointments a ON a.user_id = u.id WHERE u.role='patient' "
+        "GROUP BY u.id ORDER BY u.created_at DESC LIMIT 500").fetchall()
+    return render_template("admin_patients.html", rows=rows)
 
 
 def _filters():
@@ -86,7 +132,9 @@ def dashboard():
     audit_rows = get_db().execute("SELECT * FROM audit_log ORDER BY id DESC LIMIT 15").fetchall()
     items = [dict(r) | {"doctor": (doctor_by_id(r["doctor_id"]) or {}).get("name", "?"),
                         "next": sorted(ALLOWED_TRANSITIONS.get(r["status"], ()))} for r in rows]
-    return render_template("admin.html", day=day, doctor_id=doctor_id, doctors=DOCTORS, items=items,
+    patients_total = get_db().execute("SELECT COUNT(*) FROM users WHERE role='patient'").fetchone()[0]
+    return render_template("admin.html", default_password=_uses_default_password(), patients_total=patients_total,
+                           day=day, doctor_id=doctor_id, doctors=DOCTORS, items=items,
                            stats=stats, audit_rows=audit_rows, retention=current_app.config["RETENTION_DAYS"])
 
 
@@ -109,7 +157,7 @@ def set_status(ticket: str):
                        "AND status='called'", (clock.now().isoformat(timespec="seconds"), *doctor_id))
         db.execute("UPDATE appointments SET status=?, updated_at=? WHERE ticket=?",
                    (new, clock.now().isoformat(timespec="seconds"), ticket))
-        audit(db, "admin", "status", ticket, f"{row['status']}→{new}")
+        audit(db, _actor(), "status", ticket, f"{row['status']}→{new}")
         db.commit()
     return redirect(request.form.get("back") or url_for("admin.dashboard"))
 
@@ -126,7 +174,7 @@ def export_csv():
                          (doctor_by_id(r["doctor_id"]) or {}).get("name", "?"), r["patient"], r["phone"],
                          STATUS_LABELS.get(r["status"], r["status"])])
     db = get_db()
-    audit(db, "admin", "export", details=f"date={day}")
+    audit(db, _actor(), "export", details=f"date={day}")
     db.commit()
     return Response("﻿" + buf.getvalue(), mimetype="text/csv",
                     headers={"Content-Disposition": f"attachment; filename=medqueue-{day}.csv"})
@@ -138,7 +186,7 @@ def purge():
     check_csrf()
     db = get_db()
     n = purge_old(db, current_app.config["RETENTION_DAYS"])
-    audit(db, "admin", "purge", details=f"deleted={n}")
+    audit(db, _actor(), "purge", details=f"deleted={n}")
     db.commit()
     flash(f"Сақтау мерзімі өткен {n} жазба жойылды.")
     return redirect(url_for("admin.dashboard"))

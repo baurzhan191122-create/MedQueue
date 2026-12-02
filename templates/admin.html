@@ -1,12 +1,14 @@
 {% extends "layout.html" %}
 {% block title %}Тіркеу бөлімі — MedQueue KZ{% endblock %}
-{% block nav_actions %}
-<form method="post" action="{{ url_for('admin.logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn btn-ghost btn-small" type="submit">Шығу</button></form>
-{% endblock %}
+
 {% block content %}
 <div class="kicker">ТІРКЕУ БӨЛІМІНІҢ ПАНЕЛІ</div>
 <h1>Күндік кезек</h1>
-{% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+{% if default_password %}<div class="flash warn">⚠ Әдепкі демо-құпиясөз қолданылуда. <a href="{{ url_for('admin.change_password') }}">Қазір ауыстырыңыз</a> немесе серверде <code>MEDQUEUE_ADMIN_PASSWORD</code> орнатыңыз.</div>{% endif %}
+<div class="toolbar admin-links">
+  <a class="btn btn-ghost btn-small" href="{{ url_for('admin.patients') }}">👥 Пациенттер ({{ patients_total }})</a>
+  <a class="btn btn-ghost btn-small" href="{{ url_for('admin.change_password') }}">🔑 Құпиясөзді ауыстыру</a>
+</div>
 
 <form class="toolbar" method="get">
   <label>Күні <input type="date" name="date" value="{{ day }}"></label>

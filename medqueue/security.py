@@ -55,7 +55,7 @@ def reset_rate_limits() -> None:
         _hits.clear()
 
 
-# ---------- CSRF (әкімші формалары үшін) ----------
+# ---------- CSRF (барлық POST формалары мен JSON сұраныстары үшін) ----------
 
 def csrf_token() -> str:
     if "csrf" not in session:
@@ -69,26 +69,67 @@ def check_csrf() -> None:
         abort(400, description="CSRF токені жарамсыз")
 
 
-# ---------- Әкімші аутентификациясы ----------
+# ---------- Аутентификация (ADR-007) ----------
 
-def admin_password_ok(candidate: str) -> bool:
-    expected = current_app.config.get("ADMIN_PASSWORD") or ""
-    if not expected:
-        return False
-    return hmac.compare_digest(candidate.encode(), expected.encode())
+def current_user() -> dict | None:
+    """Сессиядағы пайдаланушы (бір сұраныс ішінде g-да кэштеледі)."""
+    from flask import g
+
+    from .db import get_db
+
+    if "user" not in g:
+        uid = session.get("uid")
+        row = get_db().execute("SELECT id, login, name, role FROM users WHERE id=?", (uid,)).fetchone() if uid else None
+        g.user = dict(row) if row else None
+    return g.user
+
+
+def login_user(user_id: int, role: str) -> None:
+    session.clear()                     # session fixation-нан қорғау: кіргенде жаңа сессия
+    session["uid"] = user_id
+    session["role"] = role
+    session.permanent = True
+
+
+def _deny(message: str, endpoint: str):
+    from flask import redirect, url_for
+
+    if request.path.startswith("/api/"):
+        return jsonify(error=message), 401
+    return redirect(url_for(endpoint, next=request.path))
+
+
+def login_required(view):
+    """Тек кірген пациентке."""
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        user = current_user()
+        if not user or user["role"] != "patient":
+            return _deny("Жазылу үшін жеке кабинетке кіріңіз немесе тіркеліңіз.", "auth.login")
+        return view(*args, **kwargs)
+
+    return wrapped
 
 
 def admin_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
-        if not session.get("admin"):
-            if request.path.startswith("/admin/api"):
-                return jsonify(error="Кіру қажет"), 401
-            from flask import redirect, url_for
-            return redirect(url_for("admin.login"))
+        user = current_user()
+        if not user or user["role"] != "admin":
+            return _deny("Әкімші ретінде кіру қажет", "admin.login")
         return view(*args, **kwargs)
 
     return wrapped
+
+
+def password_problem(password: str) -> str | None:
+    if len(password) < 8:
+        return "Құпиясөз кемінде 8 таңбадан тұруы керек."
+    if len(password) > 128:
+        return "Құпиясөз тым ұзын."
+    if password.isdigit() or password.isalpha():
+        return "Құпиясөзде әріп те, сан да болуы керек."
+    return None
 
 
 # ---------- HTTP қауіпсіздік тақырыптары ----------

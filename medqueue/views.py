@@ -9,9 +9,9 @@ import sqlite3
 from flask import Blueprint, current_app, jsonify, render_template, request
 
 from . import clock
-from .data import ACTIVE_STATUSES, CLINICS, DOCTORS, MAX_DAYS_AHEAD, ROLES, STATUS_LABELS, day_slots, doctor_by_id, doctor_hours
+from .data import ACTIVE_STATUSES, CLINICS, DOCTORS, MAX_DAYS_AHEAD, ROLES, day_slots, doctor_by_id, doctor_hours
 from .db import audit, get_db
-from .security import mask_name, normalize_phone, rate_limit, valid_name
+from .security import check_csrf, current_user, login_required, rate_limit
 from .triage import suggest_specialist
 
 bp = Blueprint("public", __name__)
@@ -54,23 +54,6 @@ def _queue_no(doctor: dict, day: dt.date, time: str) -> str:
 
 def _new_ticket() -> str:
     return "MQ-" + "".join(secrets.choice(TICKET_ALPHABET) for _ in range(6))
-
-
-def _public_appointment(row: sqlite3.Row) -> dict:
-    doctor = doctor_by_id(row["doctor_id"]) or {}
-    return {
-        "ticket": row["ticket"],
-        "queue_no": row["queue_no"],
-        "patient": mask_name(row["patient"]),
-        "doctor": doctor.get("name", "Дәрігер"),
-        "role": doctor.get("role", ""),
-        "clinic": row["clinic"],
-        "visit_date": row["visit_date"],
-        "visit_time": row["visit_time"],
-        "status": row["status"],
-        "status_label": STATUS_LABELS.get(row["status"], row["status"]),
-        "cancellable": row["status"] == "waiting",
-    }
 
 
 # ---------------- Беттер ----------------
@@ -129,13 +112,14 @@ def api_slots():
 
 @bp.post("/api/appointments")
 @rate_limit("book", 10)
+@login_required
 def api_book():
+    """Жазылу тек жеке кабинетке кірген пациентке (ADR-007): аты мен телефон аккаунттан алынады."""
+    check_csrf()
+    user = current_user()
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         return _error("Деректер форматы дұрыс емес.")
-
-    patient = " ".join(str(data.get("patient", "")).split())
-    phone = normalize_phone(str(data.get("phone", "")))
     try:
         doctor = doctor_by_id(int(data.get("doctor_id", 0)))
     except (TypeError, ValueError):
@@ -143,14 +127,8 @@ def api_book():
     day = _parse_day(str(data.get("date", "")))
     time = str(data.get("time", ""))
 
-    if not valid_name(patient):
-        return _error("Аты-жөніңізді толық жазыңыз (тек әріптер, 3–80 таңба).")
-    if not phone:
-        return _error("Телефон нөмірі +7 7XX XXX XX XX форматында болуы керек.")
     if not doctor:
         return _error("Дәрігерді таңдаңыз.")
-    if data.get("consent") is not True:
-        return _error("Дербес деректерді өңдеуге келісім беру міндетті.")
     if not day:
         return _error("Күнді таңдаңыз.")
     today = clock.today()
@@ -165,19 +143,25 @@ def api_book():
         return _error("Бұл уақыт бос емес немесе өтіп кетті. Басқа уақытты таңдаңыз.", 409)
 
     db = get_db()
+    # Бір пациент бір дәрігерге бір күнге бір рет қана (слоттарды жаппай брондаудан қорғау, T-10)
+    dup = db.execute("SELECT 1 FROM appointments WHERE user_id=? AND doctor_id=? AND visit_date=? "
+                     "AND status IN ('waiting','called')", (user["id"], doctor["id"], day.isoformat())).fetchone()
+    if dup:
+        return _error("Сіз бұл күні осы дәрігерге жазылып қойғансыз — жеке кабинетті қараңыз.", 409)
+    consent_at = db.execute("SELECT consent_at FROM users WHERE id=?", (user["id"],)).fetchone()["consent_at"]
     stamp = clock.now().isoformat(timespec="seconds")
     queue_no = _queue_no(doctor, day, time)
     for _ in range(5):
         ticket = _new_ticket()
         try:
             db.execute(
-                "INSERT INTO appointments (ticket, queue_no, patient, phone, doctor_id, clinic, visit_date,"
+                "INSERT INTO appointments (ticket, queue_no, patient, phone, user_id, doctor_id, clinic, visit_date,"
                 " visit_time, status, consent_at, created_at, updated_at)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'waiting', ?, ?, ?)",
-                (ticket, queue_no, patient, phone, doctor["id"], doctor["clinic"], day.isoformat(), time,
-                 stamp, stamp, stamp),
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'waiting', ?, ?, ?)",
+                (ticket, queue_no, user["name"], user["login"], user["id"], doctor["id"], doctor["clinic"],
+                 day.isoformat(), time, consent_at or stamp, stamp, stamp),
             )
-            audit(db, "patient", "book", ticket, f"doctor={doctor['id']} {day} {time}")
+            audit(db, user["login"], "book", ticket, f"doctor={doctor['id']} {day} {time}")
             db.commit()
             break
         except sqlite3.IntegrityError as exc:
@@ -190,44 +174,6 @@ def api_book():
 
     return jsonify(ok=True, ticket=ticket, queue_no=queue_no, doctor=doctor["name"], role=doctor["role"],
                    clinic=doctor["clinic"], date=day.isoformat(), time=time), 201
-
-
-@bp.post("/api/appointments/lookup")
-@rate_limit("lookup", 10)
-def api_lookup():
-    """Жазылуларды көру үшін телефон + кез келген бір талон коды қажет (STRIDE: I — ақпараттың ашылуы)."""
-    data = request.get_json(silent=True) or {}
-    phone = normalize_phone(str(data.get("phone", "")))
-    ticket = str(data.get("ticket", "")).strip().upper()
-    if not phone or not ticket:
-        return _error("Телефон нөмірі мен талон кодын енгізіңіз.")
-    db = get_db()
-    owner = db.execute("SELECT 1 FROM appointments WHERE phone=? AND ticket=?", (phone, ticket)).fetchone()
-    if not owner:
-        return _error("Мұндай телефон мен талон коды бар жазылу табылмады.", 404)
-    rows = db.execute(
-        "SELECT * FROM appointments WHERE phone=? ORDER BY visit_date DESC, visit_time DESC LIMIT 20", (phone,)
-    ).fetchall()
-    return jsonify([_public_appointment(r) for r in rows])
-
-
-@bp.post("/api/appointments/<ticket>/cancel")
-@rate_limit("cancel", 10)
-def api_cancel(ticket: str):
-    phone = normalize_phone(str((request.get_json(silent=True) or {}).get("phone", "")))
-    if not phone:
-        return _error("Телефон нөмірі дұрыс емес.")
-    db = get_db()
-    cur = db.execute(
-        "UPDATE appointments SET status='cancelled', updated_at=? WHERE ticket=? AND phone=? AND status='waiting'",
-        (clock.now().isoformat(timespec="seconds"), ticket.upper(), phone),
-    )
-    if not cur.rowcount:
-        db.rollback()
-        return _error("Жазылу табылмады немесе оның статусы өзгерген.", 404)
-    audit(db, "patient", "cancel", ticket.upper())
-    db.commit()
-    return jsonify(ok=True)
 
 
 @bp.get("/api/queue")

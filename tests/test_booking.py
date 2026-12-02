@@ -1,6 +1,6 @@
 import datetime as dt
 
-from conftest import next_workday
+from conftest import api_csrf, next_workday, register
 
 from medqueue import clock
 
@@ -28,27 +28,23 @@ def test_booking_success_returns_ticket_and_queue_no(book):
     assert r.json["queue_no"] == "Т-03"  # 09:00, 09:30, 10:00
 
 
-def test_phone_is_normalized(book, client):
-    r = book(phone="8 (777) 123-45-67")
-    assert r.status_code == 201
-    items = client.post("/api/appointments/lookup", json={"phone": "+77771234567", "ticket": r.json["ticket"]}).json
-    assert len(items) == 1
-
-
-def test_taken_slot_becomes_busy_and_double_booking_rejected(book, client):
+def test_taken_slot_becomes_busy_and_double_booking_rejected(book, client, app):
     assert book().status_code == 201
-    r = book(patient="Аружан Алменова", phone="+77011112233")
+    other = app.test_client()
+    register(other, name="Аружан Алменова", phone="+7 701 111 22 33")
+    r = other.post("/api/appointments", json={"doctor_id": 1, "date": next_workday().isoformat(), "time": "10:00"},
+                   headers={"X-CSRF-Token": api_csrf(other)})
     assert r.status_code == 409
     slots = client.get(f"/api/slots?doctor_id=1&date={next_workday()}").json["slots"]
     assert {s["time"]: s["free"] for s in slots}["10:00"] is False
 
 
+def test_one_booking_per_doctor_per_day(book):
+    assert book(time="10:00").status_code == 201
+    assert book(time="11:00").status_code == 409
+
+
 def test_validation_errors(book):
-    assert book(patient="A").status_code == 400
-    assert book(patient="<script>alert(1)</script>").status_code == 400
-    assert book(phone="12345").status_code == 400
-    assert book(phone="+1 202 555 0101").status_code == 400
-    assert book(consent=False).status_code == 400
     assert book(doctor_id=99).status_code == 400
     assert book(time="13:00").status_code == 400  # түскі үзіліс
     assert book(time="08:00").status_code == 400  # жұмыс уақытынан тыс
@@ -56,30 +52,9 @@ def test_validation_errors(book):
     assert book(date=(clock.today() + dt.timedelta(days=45)).isoformat()).status_code == 400
 
 
-def test_non_json_body_rejected(client):
-    assert client.post("/api/appointments", data="x", content_type="text/plain").status_code == 400
-
-
-def test_lookup_requires_matching_ticket(book, client):
-    t = book().json["ticket"]
-    assert client.post("/api/appointments/lookup", json={"phone": "+77771234567"}).status_code == 400
-    assert client.post("/api/appointments/lookup", json={"phone": "+77771234567", "ticket": "MQ-AAAAAA"}).status_code == 404
-    assert client.post("/api/appointments/lookup", json={"phone": "+77019999999", "ticket": t}).status_code == 404
-
-
-def test_lookup_masks_patient_name(book, client):
-    t = book().json["ticket"]
-    item = client.post("/api/appointments/lookup", json={"phone": "+77771234567", "ticket": t}).json[0]
-    assert item["patient"] == "Бауыржан Т."
-    assert "phone" not in item
-
-
-def test_cancel_frees_slot(book, client):
-    t = book().json["ticket"]
-    assert client.post(f"/api/appointments/{t}/cancel", json={"phone": "+77011112233"}).status_code == 404
-    assert client.post(f"/api/appointments/{t}/cancel", json={"phone": "+77771234567"}).status_code == 200
-    assert client.post(f"/api/appointments/{t}/cancel", json={"phone": "+77771234567"}).status_code == 404
-    assert book(patient="Аружан Алменова", phone="+77011112233").status_code == 201
+def test_non_json_body_rejected(patient):
+    r = patient.post("/api/appointments", data="x", content_type="text/plain", headers={"X-CSRF-Token": patient.csrf})
+    assert r.status_code == 400
 
 
 def test_queue_board_hides_names(book, client):
