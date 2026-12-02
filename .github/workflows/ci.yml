@@ -64,7 +64,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Trivy — тәуелділіктердің осалдықтары және misconfig
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.28.0
         with:
           scan-type: fs
           scanners: vuln,secret,misconfig
@@ -89,14 +89,14 @@ jobs:
       - name: Образды құрастыру
         run: docker build -t medqueue:${{ github.sha }} .
       - name: "Trivy — образды сканерлеу (есеп: CRITICAL + HIGH)"
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.28.0
         with:
           image-ref: medqueue:${{ github.sha }}
           severity: CRITICAL,HIGH
           exit-code: "0"
           ignore-unfixed: true
       - name: Trivy — сапа қақпасы (тек CRITICAL құрастыруды тоқтатады)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.28.0
         with:
           image-ref: medqueue:${{ github.sha }}
           severity: CRITICAL
