@@ -24,8 +24,9 @@
 | [ADR-001](adr/ADR-001-delivery-model.md) | Гибридті жеткізу моделі | Қабылданды | PM, демеуші (оқытушы) |
 | [ADR-002](adr/ADR-002-stack.md) | Flask + SQLite (MVP), PostgreSQL-ге көшу жоспары | Қабылданды | Әзірлеуші, PM |
 | [ADR-003](adr/ADR-003-hosting.md) | Демо — Render free; prod — ҚР-дағы VPS (ДД локализациясы) | Қабылданды | PM |
-| [ADR-004](adr/ADR-004-access-to-bookings.md) | Жазылуларды көру үшін телефон + талон коды | Қабылданды | PM, BA |
+| [ADR-004](adr/ADR-004-access-to-bookings.md) | Жазылуларды көру үшін телефон + талон коды | ADR-007-мен ауыстырылды | PM, BA |
 | [ADR-005](adr/ADR-005-ai-triage.md) | AI-көмекші: MVP-де ереже негізіндегі шешім, LLM — жоқ | Қабылданды | PM, демеуші |
 | [ADR-006](adr/ADR-006-time-zone.md) | Барлық уақыт есебі UTC+5 бойынша | Қабылданды | Әзірлеуші |
+| [ADR-007](adr/ADR-007-patient-accounts.md) | Пациент аккаунттары (тіркелу/кіру), әдепкі әкімші | Қабылданды | PM, тапсырыс беруші |
 
 ADR үлгісі — MADR (Markdown Architectural Decision Records).

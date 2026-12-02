@@ -6,9 +6,9 @@
 | # | Портфолио талабы | Артефакттар | ЗС | Мәртебе |
 |---|---|---|---|---|
 | 1 | Жоба жарғысы және TCO/ROI моделі бар бизнес-кейс | [charter.md](03-business-case/charter.md) · [business-case.md](03-business-case/business-case.md) · [MedQueue_finance_model.xlsx](03-business-case/MedQueue_finance_model.xlsx) | 3 | ✅ |
-| 2 | ADR-журнал (≥ 3 шешім) | [delivery-model.md](02-delivery-model/delivery-model.md) · [ADR-001…006](02-delivery-model/adr/) | 2 | ✅ 6 шешім |
+| 2 | ADR-журнал (≥ 3 шешім) | [delivery-model.md](02-delivery-model/delivery-model.md) · [ADR-001…007](02-delivery-model/adr/) | 2 | ✅ 7 шешім |
 | 3 | Мүдделі тараптар матрицасы және коммуникациялар жоспары | [stakeholders.md](04-requirements/stakeholders.md) | 4 | ✅ |
-| 4 | Story map, бэклог, NFR спецификациясы | [story-map.md](04-requirements/story-map.md) · [backlog.md](04-requirements/backlog.md) (22 тарихша) · [nfr.md](04-requirements/nfr.md) (18 талап) · [interviews.md](04-requirements/interviews.md) | 4 | ✅ / 🧩 сұхбаттар |
+| 4 | Story map, бэклог, NFR спецификациясы | [story-map.md](04-requirements/story-map.md) · [backlog.md](04-requirements/backlog.md) (26 тарихша) · [nfr.md](04-requirements/nfr.md) (18 талап) · [interviews.md](04-requirements/interviews.md) | 4 | ✅ / 🧩 сұхбаттар |
 | 5 | WBS, релиздер жоспары, тәуелділіктер картасы, RACI | [wbs.md](05-planning/wbs.md) · [release-plan.md](05-planning/release-plan.md) · [dependencies.md](05-planning/dependencies.md) · [raci.md](05-planning/raci.md) · [capacity.md](05-planning/capacity.md) | 5 | ✅ |
 | 6 | Мерзімдердің ықтималдық бағалауы (Монте-Карло, notebook) | [montecarlo.ipynb](06-estimation/montecarlo.ipynb) · [forecast.md](06-estimation/forecast.md) · [planning-poker.md](06-estimation/planning-poker.md) | 6 | ✅ / 🧩 покер |
 | 7 | RAID-журнал, қатерлер моделі, сәйкестік чек-парағы | [raid.md](07-risks/raid.md) (21 тәуекел) · [threat-model.md](07-risks/threat-model.md) · [compliance-checklist.md](07-risks/compliance-checklist.md) | 7 | ✅ |

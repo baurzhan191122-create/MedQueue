@@ -4,7 +4,7 @@
 
 | Тексеріс | Команда | Нәтиже |
 |---|---|---|
-| Unit + integration | `pytest` | **47 passed** |
+| Unit + integration | `pytest` | **57 passed** (2026-12-03, аккаунттар қосылғаннан кейін) |
 | E2E | `pytest -m e2e tests/e2e` | **3 passed** |
 | Линтер | `ruff check .` | All checks passed |
 | AI eval (негізгі, v2) | `python ai/evals/run_eval.py` | accuracy 100 % (42/42), шұғыл recall 100 % — [нәтиже](../../ai/evals/results/rules_v2.md) |
