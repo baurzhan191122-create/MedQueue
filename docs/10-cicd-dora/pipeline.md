@@ -34,4 +34,10 @@ flowchart LR
 3. [Негізгі бұтақты қорғау](branch-protection.md).
 
 ## Іске қосу нәтижесі
-Бірінші іске қосудың сілтемесі: [толтыру — Actions run URL]. Құбыржол жасыл болғанда скриншотты `docs/10-cicd-dora/img/` папкасына қосыңыз.
+| Іске қосу | Коммит | Нәтиже | Себебі / түзету |
+|---|---|---|---|
+| [#1](https://github.com/baurzhan191122-create/MedQueue/actions/runs/46980619462) | `65d7ba1` | ❌ | `aquasecurity/trivy-action@0.28.0` тегі табылмады |
+| [#2](https://github.com/baurzhan191122-create/MedQueue/actions/runs/46982049040) | `570ae13` | ❌ | `trivy-action@v0.28.0` ішкі `setup-trivy@v0.2.1` тегіне сілтейді — ол жоқ |
+| [#3](https://github.com/baurzhan191122-create/MedQueue/actions/runs/46982841454) | `bdad383` | ✅ барлық 5 job | Trivy ресми `aquasec/trivy:0.58.1` Docker-образы арқылы |
+
+Сабақ: үшінші тарап action-дарына тәуелділік — жеткізу тізбегінің тәуекелі (RAID R-11); тегтер өзгеруі немесе жойылуы мүмкін. Деплой job-ы жасыл, бірақ `RENDER_DEPLOY_HOOK` құпиясы орнатылмағандықтан деплой өткізіліп жіберілді.
