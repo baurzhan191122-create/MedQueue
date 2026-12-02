@@ -7,7 +7,7 @@ requires-python = ">=3.11"
 [tool.ruff]
 line-length = 130
 target-version = "py311"
-extend-exclude = ["docs/notebooks"]
+extend-exclude = ["*.ipynb"]  # notebook — зерттеу коды, CI линтерінен тыс
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B"]
@@ -19,3 +19,6 @@ known-first-party = ["medqueue"]
 testpaths = ["tests"]
 addopts = "-q -m \"not e2e\""
 markers = ["e2e: Playwright браузерлік тестілері (жүйеде Chromium қажет)"]
+
+[tool.ruff.lint.per-file-ignores]
+"pm/**/*.py" = ["E501"]

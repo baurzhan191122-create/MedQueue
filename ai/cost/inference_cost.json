@@ -1,0 +1,49 @@
+{
+  "token_method": "БАҒАЛАУ: len(text)/2.5 (tiktoken орнатылмаған)",
+  "avg_input_tokens": 202.6,
+  "output_tokens": 5,
+  "requests_per_month": 1470.0,
+  "scenarios": [
+    {
+      "load": "x1",
+      "requests": 1470.0,
+      "api_usd_month": 0.131,
+      "api_kzt_month": 63,
+      "gpu_eur_month": 214.0,
+      "gpu_kzt_month": 117700
+    },
+    {
+      "load": "x10",
+      "requests": 14700.0,
+      "api_usd_month": 1.309,
+      "api_kzt_month": 628,
+      "gpu_eur_month": 214.0,
+      "gpu_kzt_month": 117700
+    },
+    {
+      "load": "x100",
+      "requests": 147000.0,
+      "api_usd_month": 13.089,
+      "api_kzt_month": 6283,
+      "gpu_eur_month": 214.0,
+      "gpu_kzt_month": 117700
+    }
+  ],
+  "break_even_requests_per_month": 2753971,
+  "prices": {
+    "openai_gpt-4.1-mini": {
+      "in_per_m": 0.4,
+      "out_per_m": 1.6,
+      "currency": "USD",
+      "source": "developers.openai.com/api/docs/models/gpt-4.1-mini",
+      "checked": "2026-12-03"
+    }
+  },
+  "gpu_server": {
+    "name": "Hetzner GEX45 (RTX PRO 4000, 24 GB VRAM)",
+    "monthly_eur": 214.0,
+    "setup_eur": 209.0,
+    "source": "hetzner.com/dedicated-rootserver (GEX45 беті)",
+    "checked": "2026-12-03"
+  }
+}

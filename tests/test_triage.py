@@ -26,3 +26,15 @@ def test_api_triage(client):
     assert client.post("/api/triage", json={"text": "аа"}).status_code == 400
     r = client.post("/api/triage", json={"text": "Терімде бөртпе пайда болды"}).json
     assert r["role"] == "Дерматолог" and r["doctors"][0]["id"] == 6
+
+
+def test_kazakh_morphology_and_false_friends():
+    # v2: дауыссыздың алмасуы (жүрек→жүрегім), «жүрек айну» және «бала кезім» тұзақтары
+    assert suggest_specialist("Жүрегім кейде қатты соғып кетеді")["role"] == "Кардиолог"
+    assert suggest_specialist("Жүрегім айнып, құсқым келеді")["role"] == "Терапевт"
+    assert suggest_specialist("Бала кезімнен көзім нашар көреді")["role"] == "Офтальмолог"
+    assert suggest_specialist("Ұлым 10 жаста, тамағы ауырады")["role"] == "Педиатр"
+
+
+def test_combined_red_flags():
+    assert suggest_specialist("Болит в груди, давит, отдает в левую руку")["emergency"] is True

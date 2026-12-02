@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-03T02:17:35",
+  "set": "eval_set.csv",
+  "mode": "rules",
+  "model": "medqueue/triage.py",
+  "n": 42,
+  "accuracy": 1.0,
+  "emergency_recall": 1.0,
+  "false_emergency": 0,
+  "per_class_accuracy": {
+    "EMERGENCY": "4/4",
+    "Дерматолог": "6/6",
+    "Кардиолог": "6/6",
+    "Невропатолог": "7/7",
+    "Офтальмолог": "5/5",
+    "Педиатр": "5/5",
+    "Терапевт": "9/9"
+  },
+  "per_language_accuracy": {
+    "kk": "29/29",
+    "ru": "13/13"
+  },
+  "avg_latency_ms": 0.04,
+  "tokens": {},
+  "errors": []
+}
