@@ -1,11 +1,237 @@
-<!doctype html><html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7fafc"><title>MedQueue KZ — Денсаулығыңызға бір қадам жақын</title><link rel="stylesheet" href="/static/style.css"></head><body>
-<header class="header"><div class="wrap nav"><a class="brand" href="#home"><span class="brand-icon">✳</span><span>medqueue<span class="brand-dot">.</span><small>KZ</small></span></a><nav><a href="#how">Қалай жұмыс істейді?</a><a href="#doctors">Дәрігерлер</a><a href="#features">Артықшылықтар</a></nav><div class="nav-actions"><button class="link-btn" onclick="openHistory()">Менің жазылуларым</button><button class="btn btn-primary btn-small" onclick="openBooking()">Қабылдауға жазылу <span>↗</span></button></div><button class="hamb" onclick="document.querySelector('.mobile-menu').classList.toggle('show')">☰</button></div><div class="mobile-menu"><a href="#doctors">Дәрігерлер</a><a href="#how">Қалай жұмыс істейді?</a><button onclick="openHistory()">Менің жазылуларым</button><button onclick="openBooking()">Жазылу</button></div></header>
-<main><section class="hero" id="home"><div class="wrap hero-grid"><div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> Қазақстандағы медициналық қызметтің жаңа форматы</div><h1>Денсаулығыңызға <em>бір қадам</em> жақын.</h1><p>Дәрігерге жазылу енді оңай. Кезекте уақыт жоғалтпай, өзіңізге ыңғайлы уақытта онлайн қабылдауға жазылыңыз.</p><div class="hero-actions"><button class="btn btn-primary btn-large" onclick="openBooking()">Қабылдауға жазылу <span>↗</span></button><a class="btn btn-ghost btn-large" href="#how">Қалай жұмыс істейді? <span>↘</span></a></div><div class="hero-proof"><div class="avatar-stack"><span>А</span><span>Д</span><span>М</span><span>Ж</span></div><div><strong>Ыңғайлы әрі жылдам</strong><small>Бірнеше қадамда онлайн жазылыңыз</small></div></div></div><div class="hero-visual"><div class="hero-glow"></div><div class="circle-art"><div class="circle-inner"><span class="cross-art">✚</span><span class="pulse-art">⌁</span></div></div><div class="floating-card fc-top"><span class="fc-icon">✓</span><div><strong>Қабылдау расталды</strong><small>Терапевт · 10:00</small></div></div><div class="floating-card fc-bottom"><span class="fc-icon fc-blue">◷</span><div><strong>Уақытыңызды үнемдеңіз</strong><small>Кезексіз, ыңғайлы, онлайн</small></div></div><div class="decor-dot d1"></div><div class="decor-dot d2"></div></div></div><div class="wrap stats"><div><strong>24/7</strong><span>Онлайн жазылу</span></div><div><strong>6</strong><span>Білікті маман (демо)</span></div><div><strong>3</strong><span>Емхана (демо)</span></div><div><strong>100%</strong><span>Тегін демонстрация</span></div></div></section>
-<section class="section section-soft" id="how"><div class="wrap"><div class="section-top"><div><div class="kicker">ҚАРАПАЙЫМ ӘРІ ТҮСІНІКТІ</div><h2>Үш қадам. <span>Бір жазылу.</span></h2></div><p>Артық қоңыраулар мен ұзақ күтусіз — қабылдауға жазылу бірнеше минутты алады.</p></div><div class="steps"><article class="step"><div class="step-icon mint">⌕</div><span class="step-num">01 /</span><h3>Дәрігерді таңдаңыз</h3><p>Өзіңізге қажет маман мен емхананы таңдаңыз.</p></article><article class="step"><div class="step-icon lavender">▦</div><span class="step-num">02 /</span><h3>Уақытты белгілеңіз</h3><p>Күнтізбеден өзіңізге ыңғайлы күн мен уақытты таңдаңыз.</p></article><article class="step"><div class="step-icon peach">✓</div><span class="step-num">03 /</span><h3>Растауды алыңыз</h3><p>Электрондық кезек нөміріңіз бірден дайын болады.</p></article></div></div></section>
-<section class="section" id="doctors"><div class="wrap"><div class="section-top"><div><div class="kicker">БІЗДІҢ МАМАНДАР</div><h2>Сенімді маман — <span>дұрыс таңдау.</span></h2></div><p>Қажетті маманды тауып, қабылдауға бірден жазылыңыз.</p></div><div class="filters"><button class="filter active" data-role="Барлығы">Барлығы</button><button class="filter" data-role="Терапевт">Терапевт</button><button class="filter" data-role="Кардиолог">Кардиолог</button><button class="filter" data-role="Педиатр">Педиатр</button><button class="filter" data-role="Невропатолог">Невропатолог</button></div><div class="doctor-grid">{% for d in doctors %}<article class="doctor-card" data-role="{{d.role}}"><div class="doctor-head"><div class="portrait {{d.color}}">{{d.initials}}</div><span class="available"><span></span> Жазылу ашық</span></div><div class="doctor-role">{{d.role}}</div><h3>{{d.name}}</h3><p class="doctor-clinic">⌖ {{d.clinic}}</p><div class="doctor-details"><span>◷ {{d.time}}</span><span>✦ {{d.experience}} тәжірибе</span></div><button class="doctor-btn" onclick="openBooking({{d.id}})">Қабылдауға жазылу <span>↗</span></button></article>{% endfor %}</div><p class="demo-note">* Емханалар мен дәрігерлер — оқу жобасына арналған демонстрациялық деректер.</p></div></section>
-<section class="section section-soft" id="features"><div class="wrap feature-grid"><div><div class="kicker">НЕГЕ MEDQUEUE KZ?</div><h2>Уақытыңызды <span>өзіңізге арнаңыз.</span></h2><p class="feature-intro">Медициналық қызметке қолжетімділікті жеңілдететін цифрлық шешім.</p><div class="feature-list"><div><span class="feature-icon">◷</span><div><strong>Уақыт үнемдеу</strong><p>Тіркеу бөліміне бармай-ақ онлайн жазылыңыз.</p></div></div><div><span class="feature-icon">▤</span><div><strong>Электрондық кезек</strong><p>Жазылудан кейін бірегей кезек нөмірін алыңыз.</p></div></div><div><span class="feature-icon">♧</span><div><strong>Жазылуларды басқару</strong><p>Телефон нөмірі арқылы жазылуларыңызды тексеріңіз және бас тартыңыз.</p></div></div></div></div><div class="feature-panel"><div class="panel-top"><span>MEDQUEUE / ЖАЗЫЛУ КАРТАСЫ</span><span class="panel-green">● БЕЛСЕНДІ</span></div><div class="ticket-icon">✳</div><div class="ticket-label">Сіздің электрондық талоныңыз</div><div class="ticket-number">MQ-1103-2048</div><div class="ticket-divider"></div><div class="ticket-line"><span>Дәрігер</span><strong>Айдана Ермекқызы</strong></div><div class="ticket-line"><span>Мамандық</span><strong>Терапевт</strong></div><div class="ticket-line"><span>Уақыты</span><strong>10:00</strong></div><div class="ticket-demo">ТАЛОН ҮЛГІСІ</div></div></div></section>
-<section class="cta"><div class="wrap cta-inner"><div><div class="kicker light">ДЕНСАУЛЫҚТЫ КЕЙІНГЕ ҚАЛДЫРМАҢЫЗ</div><h2>Өзіңізге қамқорлықты <em>бүгіннен</em> бастаңыз.</h2><p>Қабылдауға жазылу үшін бірнеше қадам жеткілікті.</p></div><button class="btn btn-white btn-large" onclick="openBooking()">Қазір жазылу ↗</button></div></section></main>
-<footer><div class="wrap footer"><a class="brand" href="#home"><span class="brand-icon">✳</span><span>medqueue<span class="brand-dot">.</span><small>KZ</small></span></a><span>© 2026 MedQueue KZ · Оқу жобасы</span><span>Жасалған: Қазақстанда ♡</span></div></footer>
-<div class="overlay" id="bookingOverlay" onclick="if(event.target===this)closeModal('bookingOverlay')"><div class="modal"><button class="modal-close" onclick="closeModal('bookingOverlay')">×</button><div class="kicker">ОНЛАЙН ЖАЗЫЛУ</div><h2>Қабылдауға жазылу</h2><p class="modal-sub">Өрістерді толтырыңыз, электрондық талонды бірден аласыз.</p><form id="bookingForm"><label>Аты-жөніңіз<input name="patient" required minlength="3" placeholder="Мысалы: Аружан Алменова"></label><label>Телефон нөмірі<input name="phone" required minlength="9" placeholder="+7 777 123 45 67" type="tel"></label><label>Дәрігер<select name="doctor_id" required><option value="">Дәрігерді таңдаңыз</option>{% for d in doctors %}<option value="{{d.id}}">{{d.name}} — {{d.role}}</option>{% endfor %}</select></label><div class="form-row"><label>Қабылдау күні<input name="date" type="date" required id="visitDate"></label><label>Уақыты<select name="time" required><option value="">Уақытты таңдаңыз</option><option>09:00</option><option>10:00</option><option>11:00</option><option>12:00</option><option>14:00</option><option>15:00</option><option>16:00</option></select></label></div><p class="form-error" id="bookingError"></p><button class="btn btn-primary form-submit" type="submit">Жазылуды растау ↗</button></form><div class="success-box hidden" id="bookingSuccess"><div class="success-check">✓</div><h3>Сәтті жазылдыңыз!</h3><p>Электрондық талон нөміріңіз:</p><div class="success-ticket" id="successTicket"></div><p id="successInfo"></p><button class="btn btn-primary" onclick="closeModal('bookingOverlay')">Дайын</button></div></div></div>
-<div class="overlay" id="historyOverlay" onclick="if(event.target===this)closeModal('historyOverlay')"><div class="modal"><button class="modal-close" onclick="closeModal('historyOverlay')">×</button><div class="kicker">ЖЕКЕ ЖАЗЫЛУЛАР</div><h2>Менің жазылуларым</h2><p class="modal-sub">Жазылған телефон нөміріңізді енгізіңіз.</p><form id="historyForm"><label>Телефон нөмірі<input id="historyPhone" required placeholder="+7 777 123 45 67" type="tel"></label><button class="btn btn-primary form-submit">Жазылуларды іздеу ↗</button></form><div id="historyResults" class="history-results"></div></div></div>
-<div class="toast" id="toast"></div><script src="/static/app.js"></script></body></html>
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7fafc">
+  <meta name="description" content="MedQueue KZ — дәрігерге онлайн жазылу және электрондық кезек (оқу жобасы).">
+  <title>MedQueue KZ — Денсаулығыңызға бір қадам жақын</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="header">
+  <div class="wrap nav">
+    <a class="brand" href="#home"><span class="brand-icon">✳</span><span>medqueue<span class="brand-dot">.</span><small>KZ</small></span></a>
+    <nav>
+      <a href="#how">Қалай жұмыс істейді?</a>
+      <a href="#helper">Маман таңдау</a>
+      <a href="#doctors">Дәрігерлер</a>
+      <a href="{{ url_for('public.queue_board') }}">Кезек таблосы</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="link-btn" data-open="history">Менің жазылуларым</button>
+      <button class="btn btn-primary btn-small" data-open="booking">Қабылдауға жазылу <span>↗</span></button>
+    </div>
+    <button class="hamb" id="hamb" aria-label="Мәзір" aria-expanded="false">☰</button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#helper">Маман таңдау</a>
+    <a href="#doctors">Дәрігерлер</a>
+    <a href="{{ url_for('public.queue_board') }}">Кезек таблосы</a>
+    <button data-open="history">Менің жазылуларым</button>
+    <button data-open="booking">Жазылу</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="home">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> Қазақстандағы медициналық қызметтің жаңа форматы</div>
+        <h1>Денсаулығыңызға <em>бір қадам</em> жақын.</h1>
+        <p>Дәрігерге жазылу енді оңай. Бос уақыттарды бірден көріп, электрондық талон алыңыз — тіркеу бөлімінде кезек күтпейсіз.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-large" data-open="booking">Қабылдауға жазылу <span>↗</span></button>
+          <a class="btn btn-ghost btn-large" href="#helper">Қай маманға бару керек? <span>↘</span></a>
+        </div>
+        <div class="hero-proof">
+          <div class="avatar-stack"><span>А</span><span>Д</span><span>М</span><span>Ж</span></div>
+          <div><strong>Ыңғайлы әрі жылдам</strong><small>Жазылу орта есеппен 1 минуттан аз уақыт алады</small></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-glow"></div>
+        <div class="circle-art"><div class="circle-inner"><span class="cross-art">✚</span><span class="pulse-art">⌁</span></div></div>
+        <div class="floating-card fc-top"><span class="fc-icon">✓</span><div><strong>Қабылдау расталды</strong><small>Терапевт · Т-03 · 10:00</small></div></div>
+        <div class="floating-card fc-bottom"><span class="fc-icon fc-blue">◷</span><div><strong>Кезегіңіз жақындады</strong><small>Таблода нөміріңізді бақылаңыз</small></div></div>
+        <div class="decor-dot d1"></div><div class="decor-dot d2"></div>
+      </div>
+    </div>
+    <div class="wrap stats">
+      <div><strong>24/7</strong><span>Онлайн жазылу</span></div>
+      <div><strong>{{ doctors|length }}</strong><span>Маман (демо)</span></div>
+      <div><strong>{{ clinics|length }}</strong><span>Емхана (демо)</span></div>
+      <div><strong>{{ max_days }} күн</strong><span>Алдын ала жазылу</span></div>
+    </div>
+  </section>
+
+  <section class="section section-soft" id="how">
+    <div class="wrap">
+      <div class="section-top">
+        <div><div class="kicker">ҚАРАПАЙЫМ ӘРІ ТҮСІНІКТІ</div><h2>Үш қадам. <span>Бір жазылу.</span></h2></div>
+        <p>Артық қоңыраулар мен ұзақ күтусіз — қабылдауға жазылу бірнеше минутты алады.</p>
+      </div>
+      <div class="steps">
+        <article class="step"><div class="step-icon mint">⌕</div><span class="step-num">01 /</span><h3>Маманды таңдаңыз</h3><p>Білмесеңіз — белгілерді сипаттаңыз, көмекші қай маманнан бастау керегін ұсынады.</p></article>
+        <article class="step"><div class="step-icon lavender">▦</div><span class="step-num">02 /</span><h3>Бос уақытты белгілеңіз</h3><p>Тек бос слоттар көрсетіледі — бір уақытқа екі адам жазыла алмайды.</p></article>
+        <article class="step"><div class="step-icon peach">✓</div><span class="step-num">03 /</span><h3>Талон алыңыз</h3><p>Талон коды мен кезек нөмірі бірден беріледі, таблода кезекті бақылайсыз.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="helper">
+    <div class="wrap helper-grid">
+      <div>
+        <div class="kicker">МАМАН ТАҢДАУ КӨМЕКШІСІ</div>
+        <h2>Қай маманға <span>бару керек?</span></h2>
+        <p class="feature-intro">Мазалап жүрген белгілерді қысқаша жазыңыз (қазақша немесе орысша). Көмекші қай маманнан бастау керегін ұсынады. Мәтін сақталмайды.</p>
+        <ul class="helper-notes">
+          <li>Бұл — диагноз емес, бағыттау ғана.</li>
+          <li>Шұғыл белгілер болса (кеуде қатты ауырса, тыныс тарылса) — <strong>103</strong> немесе <strong>112</strong>.</li>
+          <li>Ереже негізінде жұмыс істейді, сапасы eval-жиынтықта тексерілген.</li>
+        </ul>
+      </div>
+      <div class="helper-panel">
+        <form id="helperForm">
+          <label for="helperText">Белгілерді сипаттаңыз</label>
+          <textarea id="helperText" maxlength="500" rows="4" placeholder="Мысалы: соңғы бір аптада басым жиі айналады, ұйқым нашар"></textarea>
+          <div class="helper-examples">
+            <button type="button" class="chip" data-example="Баламның дене қызуы көтеріліп, жөтеліп жүр">Бала ауырып жүр</button>
+            <button type="button" class="chip" data-example="Көзім бұлыңғыр көре бастады, компьютерден кейін ауырады">Көз</button>
+            <button type="button" class="chip" data-example="Терімде қышитын бөртпе пайда болды">Тері</button>
+          </div>
+          <button class="btn btn-primary form-submit" type="submit">Ұсыныс алу ↗</button>
+        </form>
+        <div id="helperResult" class="helper-result hidden" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft" id="doctors">
+    <div class="wrap">
+      <div class="section-top">
+        <div><div class="kicker">БІЗДІҢ МАМАНДАР</div><h2>Сенімді маман — <span>дұрыс таңдау.</span></h2></div>
+        <p>Қажетті маманды тауып, қабылдауға бірден жазылыңыз.</p>
+      </div>
+      <div class="filters">
+        <button class="filter active" data-role="Барлығы">Барлығы</button>
+        {% for role in roles %}<button class="filter" data-role="{{ role }}">{{ role }}</button>{% endfor %}
+      </div>
+      <div class="doctor-grid">
+        {% for d in doctors %}
+        <article class="doctor-card" data-role="{{ d.role }}">
+          <div class="doctor-head"><div class="portrait {{ d.color }}">{{ d.initials }}</div><span class="available"><span></span> Жазылу ашық</span></div>
+          <div class="doctor-role">{{ d.role }}</div>
+          <h3>{{ d.name }}</h3>
+          <p class="doctor-clinic">⌖ {{ d.clinic }}</p>
+          <div class="doctor-details"><span>◷ {{ d.time }}, дс–жм</span><span>✦ {{ d.experience }} тәжірибе</span></div>
+          <button class="doctor-btn" data-open="booking" data-doctor="{{ d.id }}">Қабылдауға жазылу <span>↗</span></button>
+        </article>
+        {% endfor %}
+      </div>
+      <p class="demo-note">* Емханалар мен дәрігерлер — оқу жобасына арналған демонстрациялық деректер.</p>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="wrap feature-grid">
+      <div>
+        <div class="kicker">НЕГЕ MEDQUEUE KZ?</div>
+        <h2>Уақытыңызды <span>өзіңізге арнаңыз.</span></h2>
+        <p class="feature-intro">Медициналық қызметке қолжетімділікті жеңілдететін цифрлық шешім.</p>
+        <div class="feature-list">
+          <div><span class="feature-icon">◷</span><div><strong>Тек бос уақыттар</strong><p>Күнтізбеде алынған слоттар бірден жабылады, қайталанған жазылу болмайды.</p></div></div>
+          <div><span class="feature-icon">▤</span><div><strong>Электрондық кезек</strong><p>Талон коды + кезек нөмірі; холлдағы таблода кімнің кезегі екені көрінеді.</p></div></div>
+          <div><span class="feature-icon">♧</span><div><strong>Деректеріңіз қорғалған</strong><p>Жазылуларды көру үшін телефон мен талон коды қажет, деректер {{ retention_days }} күннен кейін жойылады.</p></div></div>
+        </div>
+      </div>
+      <div class="feature-panel">
+        <div class="panel-top"><span>MEDQUEUE / ЖАЗЫЛУ КАРТАСЫ</span><span class="panel-green">● БЕЛСЕНДІ</span></div>
+        <div class="ticket-icon">✳</div>
+        <div class="ticket-label">Сіздің электрондық талоныңыз</div>
+        <div class="ticket-number">MQ-7KD2QX</div>
+        <div class="ticket-divider"></div>
+        <div class="ticket-line"><span>Кезек нөмірі</span><strong>Т-03</strong></div>
+        <div class="ticket-line"><span>Дәрігер</span><strong>Айдана Ермекқызы</strong></div>
+        <div class="ticket-line"><span>Уақыты</span><strong>10:00</strong></div>
+        <div class="ticket-demo">ТАЛОН ҮЛГІСІ</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="wrap cta-inner">
+      <div><div class="kicker light">ДЕНСАУЛЫҚТЫ КЕЙІНГЕ ҚАЛДЫРМАҢЫЗ</div><h2>Өзіңізге қамқорлықты <em>бүгіннен</em> бастаңыз.</h2><p>Қабылдауға жазылу үшін бірнеше қадам жеткілікті.</p></div>
+      <button class="btn btn-white btn-large" data-open="booking">Қазір жазылу ↗</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer">
+    <a class="brand" href="#home"><span class="brand-icon">✳</span><span>medqueue<span class="brand-dot">.</span><small>KZ</small></span></a>
+    <span>© 2026 MedQueue KZ · Оқу жобасы · <a href="{{ url_for('public.privacy') }}">Құпиялылық</a> · <a href="{{ url_for('admin.dashboard') }}">Тіркеу бөлімі</a></span>
+    <span>Жасалған: Қазақстанда ♡</span>
+  </div>
+</footer>
+
+<!-- Жазылу терезесі -->
+<div class="overlay" id="bookingOverlay" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">
+  <div class="modal">
+    <button class="modal-close" data-close aria-label="Жабу">×</button>
+    <div class="kicker">ОНЛАЙН ЖАЗЫЛУ</div>
+    <h2 id="bookingTitle">Қабылдауға жазылу</h2>
+    <p class="modal-sub">Дәрігер мен күнді таңдаңыз — бос уақыттар бірден көрсетіледі.</p>
+    <form id="bookingForm" novalidate>
+      <label>Дәрігер
+        <select name="doctor_id" required>
+          <option value="">Дәрігерді таңдаңыз</option>
+          {% for d in doctors %}<option value="{{ d.id }}">{{ d.name }} — {{ d.role }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Қабылдау күні<input name="date" type="date" required id="visitDate"></label>
+      <div class="slot-label">Бос уақыт</div>
+      <div class="slots" id="slots"><span class="slots-hint">Алдымен дәрігер мен күнді таңдаңыз</span></div>
+      <input type="hidden" name="time" id="visitTime">
+      <label>Аты-жөніңіз<input name="patient" required minlength="3" maxlength="80" autocomplete="name" placeholder="Мысалы: Бауыржан Тоганасов"></label>
+      <label>Телефон нөмірі<input name="phone" required type="tel" autocomplete="tel" placeholder="+7 777 123 45 67"></label>
+      <label class="consent"><input type="checkbox" name="consent" required> <span>Дербес деректерімді жазылуды ұйымдастыру мақсатында өңдеуге келісемін (<a href="{{ url_for('public.privacy') }}" target="_blank" rel="noopener">құпиялылық саясаты</a>).</span></label>
+      <p class="form-error" id="bookingError" role="alert"></p>
+      <button class="btn btn-primary form-submit" type="submit">Жазылуды растау ↗</button>
+    </form>
+    <div class="success-box hidden" id="bookingSuccess">
+      <div class="success-check">✓</div>
+      <h3>Сәтті жазылдыңыз!</h3>
+      <p>Талон коды (сақтап қойыңыз — жазылуды көру және бас тарту үшін керек):</p>
+      <div class="success-ticket" id="successTicket"></div>
+      <p id="successInfo"></p>
+      <div class="success-actions">
+        <button class="btn btn-ghost" id="copyTicket" type="button">Кодты көшіру</button>
+        <button class="btn btn-primary" data-close type="button">Дайын</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Менің жазылуларым -->
+<div class="overlay" id="historyOverlay" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+  <div class="modal">
+    <button class="modal-close" data-close aria-label="Жабу">×</button>
+    <div class="kicker">ЖЕКЕ ЖАЗЫЛУЛАР</div>
+    <h2 id="historyTitle">Менің жазылуларым</h2>
+    <p class="modal-sub">Қауіпсіздік үшін телефон нөмірі мен кез келген бір талон коды қажет.</p>
+    <form id="historyForm">
+      <div class="form-row">
+        <label>Телефон нөмірі<input id="historyPhone" required type="tel" placeholder="+7 777 123 45 67"></label>
+        <label>Талон коды<input id="historyTicket" required placeholder="MQ-XXXXXX" autocapitalize="characters"></label>
+      </div>
+      <button class="btn btn-primary form-submit">Жазылуларды іздеу ↗</button>
+    </form>
+    <div id="historyResults" class="history-results" aria-live="polite"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
