@@ -46,7 +46,7 @@ def from_git(branch: str) -> dict:
         })
     # Сәтсіз өзгеріс: келесі деплой fix/revert болса, алдыңғы деплой сәтсіз деп есептеледі
     restores = []
-    for prev, cur in zip(deploys, deploys[1:]):
+    for prev, cur in zip(deploys, deploys[1:], strict=False):
         if FIX_RE.match(cur["subject"]):
             prev["failed"] = True
             restores.append((cur["at"] - prev["at"]).total_seconds() / 3600)
