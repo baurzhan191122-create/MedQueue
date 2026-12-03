@@ -30,7 +30,7 @@ jobs:
           LLM_MODEL: ${{ vars.LLM_MODEL }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
         run: python pm/assistant/status_report.py --repo ${{ github.repository }} --days 7 --out pm/assistant/out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: weekly-status-report
           path: pm/assistant/out/
